@@ -77,12 +77,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** "2026-11-27" -> "Nov 27". */
 const dayLabel = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 const dateLabel = (d: Date) => `${dayLabel(d.toISOString().slice(0, 10))}, ${d.getUTCFullYear()}`;
-const nextDay = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 /** "2.4%", or a dash when nothing was shown to divide by. */
 function rate(clicks: number, shown: number): string {
   if (shown <= 0) return '—';
-  const pct = (clicks / shown) * 100;
+  const pct = Math.min(100, (clicks / shown) * 100);
   return `${pct >= 10 || pct === 0 ? pct.toFixed(0) : pct.toFixed(1)}%`;
 }
 
@@ -165,36 +164,17 @@ export default async function SponsorStatsPage({
   const clickRows = clickDocs.docs.map((d) => d.data() as Doc);
   const viewRows = viewDocs.docs.map((d) => d.data() as Doc);
 
-  // A sponsor that started before views were counted: its first counted day is
-  // partial. Click rates leave out clicks from before counting began. When the
-  // partial day's last click came before then too, that day's views still count
-  // (with none of its clicks); otherwise rates use only the days counted in full.
+  // A sponsor that started before views were counted: its first counted day is partial.
   const viewsStartedLate = Boolean(started && started < VIEWS_SINCE_AT);
   const fullDay = (day: unknown) => !viewsStartedLate || String(day) > VIEWS_SINCE;
-  const partialClicksEarly = clickRows
-    .filter((r) => String(r.day) === VIEWS_SINCE)
-    .every((r) => (when(r.updated_at)?.getTime() ?? Infinity) < VIEWS_SINCE_AT.getTime());
-  const ratedViewDay = (day: unknown) => fullDay(day) || (viewsStartedLate && partialClicksEarly && String(day) === VIEWS_SINCE);
-  const ratedClickRows = clickRows.filter((r) => fullDay(r.day));
-  const ratedViewRows = viewRows.filter((r) => ratedViewDay(r.day));
-  const ratesFrom = dayLabel(nextDay(VIEWS_SINCE));
-  const rateNote = (c: number, shownCount: number, what: string) =>
-    shownCount > 0
-      ? `${fmtCount(c)} clicks / ${fmtCount(shownCount)} ${what}`
-      : viewsStartedLate && now.toISOString().slice(0, 10) <= VIEWS_SINCE
-        ? `starts ${ratesFrom}`
-        : `no ${what} yet`;
+  const rateNote = (shownCount: number, what: string) => (shownCount > 0 ? `of ${what}` : `no ${what} yet`);
 
   const clicks = sum(clickRows, 'clicks');
   const siteViews = sum(viewRows, 'views');
   const emails = sum(viewRows, 'emails');
   const shown = siteViews + emails;
-  const siteClicksRated = SITE_SPOTS.reduce((t, p) => t + sum(ratedClickRows, `clicks_${p}`), 0);
-  const siteViewsRated = sum(ratedViewRows, 'views');
-  const emailClicksRated = sum(ratedClickRows, 'clicks_email');
-  const emailsRated = sum(ratedViewRows, 'emails');
-  // Clicks the rates leave out because they came before views were counted (new-tab clicks never have a rate).
-  const earlyClicks = clicks - sum(ratedClickRows, 'clicks') - (sum(clickRows, 'clicks_extension') - sum(ratedClickRows, 'clicks_extension'));
+  const siteClicks = SITE_SPOTS.reduce((t, p) => t + sum(clickRows, `clicks_${p}`), 0);
+  const emailClicks = sum(clickRows, 'clicks_email');
 
   // Every day of the run so far (or the whole run once it ended), oldest first.
   type DayRow = { day: string; views: number; emails: number; clicks: number; ratedClicks: number };
@@ -227,7 +207,7 @@ export default async function SponsorStatsPage({
       place: PLACES[p],
       clicks: sum(clickRows, `clicks_${p}`),
       shown: p === 'extension' ? null : views(viewRows),
-      rate: p === 'extension' ? '—' : rate(sum(ratedClickRows, `clicks_${p}`), views(ratedViewRows)),
+      rate: p === 'extension' ? '—' : rate(sum(clickRows, `clicks_${p}`), views(viewRows)),
     };
   });
   const clickSpots: RankRow[] = spots
@@ -247,16 +227,6 @@ export default async function SponsorStatsPage({
         return '';
       }
     })();
-  // Every click on the days left out of the rates, new-tab clicks included.
-  const unratedClicks = clicks - sum(ratedClickRows, 'clicks');
-  const clicksNote =
-    earlyClicks <= 0
-      ? `to ${host || 'your site'}`
-      : !partialClicksEarly
-        ? `${fmtCount(earlyClicks)} not in rates`
-        : unratedClicks === clicks
-          ? 'all before views counted'
-          : `${fmtCount(earlyClicks)} before views counted`;
   const who = audience?.clicks;
   const site = audience?.site;
   const unavailable = audienceConfigured() ? 'Not available right now. Reload in a few minutes.' : 'Not available for this page.';
@@ -303,9 +273,9 @@ export default async function SponsorStatsPage({
           <Stat label="Times shown" value={fmtCount(shown)} note="site views + emails" spark={shownSpark((d) => d.views + d.emails)} />
           <Stat label="Seen on the site" value={fmtCount(siteViews)} note="half on screen for 1s" spark={shownSpark((d) => d.views)} />
           <Stat label="In daily emails" value={fmtCount(emails)} note="emails sent with it" spark={shownSpark((d) => d.emails)} />
-          <Stat label="Clicks" value={fmtCount(clicks)} note={clicksNote} spark={days.map((d) => d.clicks)} />
-          <Stat label="Click rate, site" value={rate(siteClicksRated, siteViewsRated)} note={rateNote(siteClicksRated, siteViewsRated, 'views')} />
-          <Stat label="Click rate, email" value={rate(emailClicksRated, emailsRated)} note={rateNote(emailClicksRated, emailsRated, 'emails')} />
+          <Stat label="Clicks" value={fmtCount(clicks)} note={`to ${host || 'your site'}`} spark={days.map((d) => d.clicks)} />
+          <Stat label="Click rate, site" value={rate(siteClicks, siteViews)} note={rateNote(siteViews, 'site views')} />
+          <Stat label="Click rate, email" value={rate(emailClicks, emails)} note={rateNote(emails, 'emails sent')} />
           <Stat label="People who clicked" value={who ? fmtCount(who.people) : '—'} note={who ? 'at least, from analytics' : 'analytics unavailable'} />
           <Stat label="Days left" value={daysLeft == null ? '—' : String(daysLeft)} note={ends ? `${live ? 'until' : 'ended'} ${dateLabel(ends)}` : ''} />
         </dl>
@@ -454,13 +424,6 @@ export default async function SponsorStatsPage({
                   ))}
                 </tbody>
               </table>
-              {earlyClicks > 0 ? (
-                <p className="border-t border-oa-border px-3 py-2 text-[12.5px] leading-5 text-oa-muted-fg sm:px-4">
-                  {partialClicksEarly
-                    ? `${earlyClicks === 1 ? '1 click' : `${fmtCount(earlyClicks)} clicks`} came before views were counted (before ${VIEWS_SINCE_AT.toISOString().slice(11, 16)} UTC on ${dayLabel(VIEWS_SINCE)}), so ${earlyClicks === 1 ? 'it isn’t' : 'they aren’t'} in the rates.`
-                    : `${earlyClicks === 1 ? '1 click' : `${fmtCount(earlyClicks)} clicks`} from ${dayLabel(VIEWS_SINCE)} or earlier ${earlyClicks === 1 ? 'isn’t' : 'aren’t'} in the rates: views were only counted from ${VIEWS_SINCE_AT.toISOString().slice(11, 16)} UTC that day.`}
-                </p>
-              ) : null}
             </Box>
           </div>
           <div className="lg:col-span-4">
@@ -473,8 +436,7 @@ export default async function SponsorStatsPage({
                 <p>Clicks are counted by Trace, with known bots left out. New-tab cards count clicks, not views.</p>
                 {viewsStartedLate ? (
                   <p>
-                    Views and emails are counted from {dateLabel(VIEWS_SINCE_AT)}, {VIEWS_SINCE_AT.toISOString().slice(11, 16)} UTC.{' '}
-                    {partialClicksEarly ? 'Clicks from before then are not in the click rates.' : 'Click rates start the day after.'}
+                    Views and emails are counted from {dateLabel(VIEWS_SINCE_AT)}, {VIEWS_SINCE_AT.toISOString().slice(11, 16)} UTC.
                   </p>
                 ) : null}
                 <p>
