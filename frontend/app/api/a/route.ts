@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 
 import { cloudflareCountry, visitorAddress } from "@/lib/analytics/address";
 import { readCapped } from "@/lib/analytics/body";
+import { isHostingNetwork, parseAsn } from "@/lib/analytics/hosting";
 import { enqueue, parseBeacon } from "@/lib/analytics/ingest";
 import { PRODUCTION_HOSTS } from "@/lib/analytics/normalize";
 import { isBot, isForgedBrowser } from "@/lib/analytics/ua";
@@ -21,7 +22,8 @@ export const dynamic = "force-dynamic";
  * country is Cloudflare's CF-IPCountry when it sent one, else the db-ip lookup
  * (lib/analytics/address.ts says why a direct hit could fake both, and why that
  * is fine here). The address is used for the country and the daily visitor
- * hash, then dropped; it is never stored or logged.
+ * hash, then dropped; it is never stored or logged. Visits from cloud and
+ * hosting networks (the Worker's X-Trace-Client-ASN) are dropped as bots.
  *
  * A body may also carry `v`, the speed of the full page load it came from
  * (lib/analytics/vitals-client.ts), with or without events beside it.
@@ -40,6 +42,8 @@ export async function POST(request: NextRequest) {
   try {
     const ua = request.headers.get("user-agent") ?? "";
     if (isBot(ua) || isForgedBrowser(ua, request.headers.get("sec-ch-ua"))) return done();
+    // Cloud and hosting networks: automated Chrome that passes the checks above (lib/analytics/hosting.ts).
+    if (isHostingNetwork(parseAsn(request.headers.get("x-trace-client-asn")), request.headers.get("x-trace-client-as-org"))) return done();
     // Only our own pages post here: a browser always sends Origin on a POST, and it must be this host.
     const origin = request.headers.get("origin");
     const host = request.headers.get("host") ?? "";

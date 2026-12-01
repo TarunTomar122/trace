@@ -32,6 +32,9 @@ export default {
       headers.set('Accept', publicHtml ? 'text/html' : '*/*');
     }
     headers.set('X-Trace-Client-IP', request.headers.get('CF-Connecting-IP') || '');
+    // The visitor's network, so analytics can drop cloud and hosting traffic (lib/analytics/hosting.ts).
+    headers.set('X-Trace-Client-ASN', String(request.cf?.asn ?? ''));
+    headers.set('X-Trace-Client-AS-Org', String(request.cf?.asOrganization ?? '').replace(/[^\x20-\x7e]/g, '').slice(0, 200));
     headers.set('X-Trace-Origin-Key', env.ORIGIN_KEY);
     headers.set('X-Trace-Public-Host', url.host);
     const origin = new URL('https://db.yourtrace.online');

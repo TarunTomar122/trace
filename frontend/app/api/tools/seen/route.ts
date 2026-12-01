@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
+import { isHostingNetwork, parseAsn } from '@/lib/analytics/hosting';
+import { isForgedBrowser } from '@/lib/analytics/ua';
 import { SPONSOR_PLACEMENTS, SPONSOR_SLOTS, type SponsorPlacement } from '@/lib/sponsor-link';
 
 // Counts sponsor views (sent as one beacon per page by useSponsorView) in
@@ -20,7 +22,10 @@ export async function POST(request: NextRequest) {
   try {
     // A dev server reads the live database: only production counts.
     if (process.env.NODE_ENV !== 'production') return skip();
-    if (BOT.test(request.headers.get('user-agent') || '')) return skip();
+    const ua = request.headers.get('user-agent') || '';
+    if (BOT.test(ua) || isForgedBrowser(ua, request.headers.get('sec-ch-ua'))) return skip();
+    // Automated Chrome on cloud and hosting networks isn't a person seeing the card (lib/analytics/hosting.ts).
+    if (isHostingNetwork(parseAsn(request.headers.get('x-trace-client-asn')), request.headers.get('x-trace-client-as-org'))) return skip();
     // Browsers say where a request came from; another site's page can't add views.
     const site = request.headers.get('sec-fetch-site');
     if (site && site !== 'same-origin') return skip();

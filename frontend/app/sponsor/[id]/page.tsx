@@ -430,8 +430,8 @@ export default async function SponsorStatsPage({
             <Box label="How we count">
               <div className="space-y-2 text-[13px] leading-5 text-oa-muted-fg">
                 <p>
-                  A site view is your card at least half on screen for a second, once per visit. An email is one daily email sent with your card in it; opens
-                  aren&apos;t tracked.
+                  A site view is your card at least half on screen for a second, once per visit, leaving out known bots and automated browsers on cloud
+                  servers. An email is one daily email sent with your card in it; opens aren&apos;t tracked.
                 </p>
                 <p>Clicks are counted by Trace, with known bots left out. New-tab cards count clicks, not views.</p>
                 {viewsStartedLate ? (
