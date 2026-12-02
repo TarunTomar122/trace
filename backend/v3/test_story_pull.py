@@ -95,6 +95,12 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual([(s["hook"], s["views"]) for s in shorts], [("Hook B", 1330), ("Hook A", 50)])
         self.assertEqual(shorts[1]["age_days"], 1.5)
 
+    def test_youtube_links_are_read_from_their_shorts_page(self):
+        for link in ("https://www.youtube.com/watch?v=Mp1Cn87LWQg", "https://youtube.com/shorts/Mp1Cn87LWQg",
+                     "https://youtu.be/Mp1Cn87LWQg", "https://www.youtube.com/watch?feature=share&v=Mp1Cn87LWQg"):
+            self.assertEqual(sp.shorts_page(link), "https://www.youtube.com/shorts/Mp1Cn87LWQg")
+        self.assertEqual(sp.shorts_page("https://example.com/x"), "https://example.com/x")
+
     def test_evidence_is_cached_for_hours_when_complete(self):
         store = FakeStore()
         with patch.object(sp, "recent_shorts", return_value=([{"hook": "h", "views": 5, "age_days": 2}], 0)), \

@@ -100,10 +100,18 @@ def _log(message: str) -> None:
 # Evidence
 # ---------------------------------------------------------------------------
 
+def shorts_page(link: str) -> str:
+    """The /shorts/ page for a YouTube link. Buffer saves watch?v= links, and from
+    the VPS YouTube answers those with "Sign in to confirm you're not a bot" (no
+    view count) for most of our better-watched Shorts; /shorts/ pages still load."""
+    match = re.search(r"(?:[?&]v=|youtu\.be/|/shorts/)([\w-]{11})", link)
+    return f"https://www.youtube.com/shorts/{match.group(1)}" if match else link
+
+
 def short_views(link: str) -> int | None:
     """The public view count on a YouTube Short's page (the cookie skips the EU consent page)."""
     try:
-        html = requests.get(link, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"},
+        html = requests.get(shorts_page(link), headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"},
                             cookies={"SOCS": "CAI", "CONSENT": "YES+1"}, timeout=20).text
     except Exception:
         return None
