@@ -130,8 +130,9 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const canonicalUrl = `https://www.yourtrace.online/blog/${post.slug}`;
+  // "April 25, 2026" parses in the build machine's time zone (UK summer time made it the 24th, 23:00 UTC).
   const toIso = (value: string) => {
-    const parsed = new Date(value);
+    const parsed = new Date(/^\d{4}-/.test(value) ? value : `${value} UTC`);
     return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
   };
   const publishedIso = toIso(post.date);

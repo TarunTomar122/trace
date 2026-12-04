@@ -155,7 +155,7 @@ export default function BlogPost() {
           </h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             <span>Updated <time dateTime="2026-12-04">December 4, 2026</time></span>
-            <span>10 min read</span>
+            <span>11 min read</span>
             <span>By <a href="https://x.com/tarat_211" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400">Tarun Tomar</a></span>
           </div>
         </header>
@@ -180,38 +180,6 @@ export default function BlogPost() {
           </p>
 
           <BlogEmailCard slug="inoreader-alternatives" placement="intro" />
-
-          <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>
-            If You Want a Daily Digest, Not a Reader
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Many people open Inoreader once a day to catch up rather than to read
-            every item. If that is you, the choice is between a reader with a
-            digest feature and a daily brief:
-          </p>
-          <ul className="text-gray-600 dark:text-gray-400">
-            <li>
-              <strong>NewsBlur</strong> has a Daily Briefing and Ask AI on its
-              Premium Archive plan ($99 a year), built from the feeds you follow.
-            </li>
-            <li>
-              <strong>Feedly</strong> can summarise and prioritise your feeds with
-              its AI assistant, Leo, on the Pro+ plan.
-            </li>
-            <li>
-              <strong>Inoreader</strong> itself keeps article summaries, rules
-              and filters on Pro (from €6.67 a month billed yearly).
-            </li>
-            <li>
-              <strong>Trace</strong>, which we make, is a free daily brief of tech
-              and AI news. It reads over 100 sources each morning, groups each
-              story across the outlets that covered it, sums it up in a few
-              lines and links every report. It takes about five minutes, on the
-              web or as a morning email, and you can choose topics and 5, 10 or
-              15 stories. It isn&apos;t an RSS reader: you can&apos;t add your
-              own feeds. See <Link href="/brief">today&apos;s brief</Link>.
-            </li>
-          </ul>
 
           <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>
             Quick Comparison Table
@@ -479,6 +447,37 @@ export default function BlogPost() {
             read on Apple devices. If you like Inoreader&apos;s backend but not
             its app, you can also keep your Inoreader account and read it in
             NetNewsWire.
+          </p>
+
+          <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>
+            If You Want a Daily Digest, Not a Reader
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Many people open Inoreader once a day to catch up rather than to read
+            every item. If that is you, look at the readers that build a digest
+            from your own feeds:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400">
+            <li>
+              <strong>NewsBlur</strong> has a Daily Briefing and Ask AI on its
+              Premium Archive plan ($99 a year).
+            </li>
+            <li>
+              <strong>Feedly</strong> can summarize and prioritize your feeds with
+              its AI assistant, Leo, on the Pro+ plan.
+            </li>
+            <li>
+              <strong>Inoreader</strong> itself puts article summaries, rules
+              and filters on Pro (from €6.67 a month billed yearly).
+            </li>
+          </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            If you don&apos;t need your own feeds, a daily brief is the other
+            route. Trace, which we make, is one: it reads over 100 sources each
+            morning, groups each tech and AI story across the outlets that
+            covered it, and takes about five minutes on the web or as a morning
+            email, with a choice of topics and 5, 10 or 15 stories. It isn&apos;t
+            an RSS reader; see below.
           </p>
 
           <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>

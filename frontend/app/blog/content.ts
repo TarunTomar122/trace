@@ -1436,9 +1436,9 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Why RSS Still Matters in 2026",
         paragraphs: [
-          "Social media algorithms decide what you see based on engagement, not importance. Newsletters bury the signal in promotional content. AI digests are great for breadth but strip away the serendipity of browsing your curated sources.",
+          "Social media feeds rank posts by engagement, and many newsletters mix the news with promotions. A reader shows you everything your chosen sources publish, in order.",
           "With RSS you choose the sources and see everything they publish, newest first, with nothing filtered or reordered for engagement.",
-          "Plus, RSS is portable. You can export your subscriptions from any reader as an OPML file and import them into another in seconds. You're never locked into one platform."
+          "RSS is also portable: most readers export your subscriptions as an OPML file that another reader can import, so switching is easy."
         ]
       },
       {
@@ -1467,19 +1467,19 @@ export const blogPosts: BlogPost[] = [
           "A reader is only as good as its feeds. These eight cover most of tech and AI news between them, and each worked when we checked in December 2026. Paste the address into any of the readers above.",
         ],
         bullets: [
-          "The Verge (consumer tech and the big companies): https://www.theverge.com/rss/index.xml",
-          "Ars Technica (deeper technical reporting): https://feeds.arstechnica.com/arstechnica/index",
-          "Engadget (gadgets and launches): https://www.engadget.com/rss.xml",
-          "Wired (longer features): https://www.wired.com/feed/rss",
-          "MIT Technology Review (AI and research): https://www.technologyreview.com/feed/",
-          "404 Media (independent tech reporting): https://www.404media.co/rss/",
-          "Hacker News front page, through hnrss.org: https://hnrss.org/frontpage",
-          "Simon Willison's weblog (hands-on AI notes): https://simonwillison.net/atom/everything/",
+          "The Verge (consumer tech and the big companies): [https://www.theverge.com/rss/index.xml](https://www.theverge.com/rss/index.xml)",
+          "Ars Technica (deeper technical reporting): [https://feeds.arstechnica.com/arstechnica/index](https://feeds.arstechnica.com/arstechnica/index)",
+          "Engadget (gadgets and launches): [https://www.engadget.com/rss.xml](https://www.engadget.com/rss.xml)",
+          "Wired (longer features): [https://www.wired.com/feed/rss](https://www.wired.com/feed/rss)",
+          "MIT Technology Review (AI and research): [https://www.technologyreview.com/feed/](https://www.technologyreview.com/feed/)",
+          "404 Media (independent tech reporting): [https://www.404media.co/rss/](https://www.404media.co/rss/)",
+          "Hacker News front page, through hnrss.org: [https://hnrss.org/frontpage](https://hnrss.org/frontpage)",
+          "Simon Willison's weblog (hands-on AI notes): [https://simonwillison.net/atom/everything/](https://simonwillison.net/atom/everything/)",
         ]
       },
       {
         paragraphs: [
-          "Expect a lot of overlap: when a big story breaks, most of these feeds run it within hours, so the same news arrives five or six times. Folders and mark-as-read help, and Inoreader's paid rules can filter by keyword. Start with three or four feeds and add more only when you finish each day's list.",
+          "Expect overlap: when a big story breaks, the news sites on this list usually all run it within hours, so the same news arrives several times. Folders and mark-as-read help, and Inoreader's paid rules can filter by keyword. Start with three or four feeds and add more only when you finish each day's list.",
         ]
       },
       {
@@ -1502,7 +1502,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         question: "Is there something simpler than an RSS reader for tech news?",
-        answer: "Yes. A daily brief picks and groups the day's stories for you. Trace, which we make, is a free daily brief of tech and AI news: each story is grouped across outlets, summarised and linked to its sources, and it takes about five minutes to read.",
+        answer: "Yes. A daily brief picks and groups the day's stories for you. Trace, which we make, is a free daily brief of tech and AI news: each story is grouped across outlets, summarized and linked to its sources, and it takes about five minutes to read.",
       },
     ]
   },

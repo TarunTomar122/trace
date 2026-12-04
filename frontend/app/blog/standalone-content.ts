@@ -20,7 +20,7 @@ export const standaloneBlogPosts: StandaloneBlogPost[] = [
     tag: "Comparisons",
     category: "comparisons",
     excerpt: "Feedly, NewsBlur, FreshRSS, Miniflux, Feedbin, The Old Reader and NetNewsWire: free-plan limits, prices and which you can self-host. Plus Trace, which we make.",
-    readTime: "10 min read",
+    readTime: "11 min read",
     date: "June 22, 2026",
     updated: "December 4, 2026",
     image: "https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=1200&h=630&fit=crop&auto=format",
