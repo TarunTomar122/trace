@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     siteName: "Trace",
     locale: "en_US",
     publishedTime: "2026-06-22T00:00:00Z",
-    modifiedTime: "2026-10-29T00:00:00Z",
+    modifiedTime: "2026-12-04T00:00:00Z",
     authors: ["https://x.com/tarat_211"],
     images: [
       {
@@ -103,7 +103,7 @@ export default function BlogPost() {
       "Feedly, NewsBlur, FreshRSS, Miniflux, Feedbin, The Old Reader and NetNewsWire: free-plan limits, prices and which you can self-host. Plus Trace, which we make.",
     url: `${SITE_BASE_URL}/blog/inoreader-alternatives`,
     datePublished: "2026-06-22T00:00:00Z",
-    dateModified: "2026-10-29T00:00:00Z",
+    dateModified: "2026-12-04T00:00:00Z",
     authorName: "Tarun Tomar",
     authorUrl: `${SITE_BASE_URL}/about`,
   });
@@ -154,7 +154,7 @@ export default function BlogPost() {
             Inoreader Alternatives: 7 Readers and Their Free Plans
           </h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span>Updated <time dateTime="2026-10-29">October 29, 2026</time></span>
+            <span>Updated <time dateTime="2026-12-04">December 4, 2026</time></span>
             <span>10 min read</span>
             <span>By <a href="https://x.com/tarat_211" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400">Tarun Tomar</a></span>
           </div>
@@ -166,8 +166,8 @@ export default function BlogPost() {
             simpler hosted reader, Feedly. For open source with a free hosted
             plan, NewsBlur. To run it yourself for free, FreshRSS or Miniflux.
             For a calm paid reader, Feedbin. On Mac and iPhone, NetNewsWire,
-            which is free. And if you mostly used Inoreader to keep up with tech
-            and AI news, there is Trace, a free, open-source daily brief that
+            which is free. And if you mostly used Inoreader for a daily digest of
+            tech and AI news, there is Trace, a free, open-source daily brief that
             needs no feeds at all.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
@@ -180,6 +180,38 @@ export default function BlogPost() {
           </p>
 
           <BlogEmailCard slug="inoreader-alternatives" placement="intro" />
+
+          <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>
+            If You Want a Daily Digest, Not a Reader
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Many people open Inoreader once a day to catch up rather than to read
+            every item. If that is you, the choice is between a reader with a
+            digest feature and a daily brief:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400">
+            <li>
+              <strong>NewsBlur</strong> has a Daily Briefing and Ask AI on its
+              Premium Archive plan ($99 a year), built from the feeds you follow.
+            </li>
+            <li>
+              <strong>Feedly</strong> can summarise and prioritise your feeds with
+              its AI assistant, Leo, on the Pro+ plan.
+            </li>
+            <li>
+              <strong>Inoreader</strong> itself keeps article summaries, rules
+              and filters on Pro (from €6.67 a month billed yearly).
+            </li>
+            <li>
+              <strong>Trace</strong>, which we make, is a free daily brief of tech
+              and AI news. It reads over 100 sources each morning, groups each
+              story across the outlets that covered it, sums it up in a few
+              lines and links every report. It takes about five minutes, on the
+              web or as a morning email, and you can choose topics and 5, 10 or
+              15 stories. It isn&apos;t an RSS reader: you can&apos;t add your
+              own feeds. See <Link href="/brief">today&apos;s brief</Link>.
+            </li>
+          </ul>
 
           <h2 className={`text-2xl font-bold text-gray-900 dark:text-white ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>
             Quick Comparison Table

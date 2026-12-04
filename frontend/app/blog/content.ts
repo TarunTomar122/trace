@@ -134,6 +134,7 @@ export const blogPosts: BlogPost[] = [
     author: "Tarun Tomar",
     readTime: "7 min read",
     date: "November 20, 2026",
+    updated: "December 4, 2026",
     image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=630&fit=crop&auto=format",
     relatedSlugs: [
       "daily-tech-news-summary-with-sources",
@@ -150,7 +151,7 @@ export const blogPosts: BlogPost[] = [
         heading: "The Short Answer",
         paragraphs: [
           "Pick one daily summary you can finish, with links to the original reporting. Use a discussion site like Hacker News only for the one or two stories that matter to your work. Save long analysis for a set time once a week.",
-          "For the daily summary, [Trace](/brief), which we make, is a free option that groups each AI and tech story across outlets and links the reports. The Rundown AI and TLDR AI are free daily emails that many people use for the same job. The comparison below shows where each one fits."
+          "For the daily summary, [Trace](/brief), which we make, is a free option: it reads over 100 sources each morning, groups each AI and tech story across the outlets that covered it, sums it up in a few lines and links every report. It takes about five minutes, on the web or as a morning email. The Rundown AI and TLDR AI are free daily emails that many people use for the same job. The comparison below shows where each one fits."
         ]
       },
       {
@@ -1411,23 +1412,23 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "best-rss-reader-apps",
-    title: "Free RSS readers: 5 compared on feed limits",
-    subtitle: "RSS is still the simplest way to follow specific sources without an algorithm. Five readers, compared by use case.",
+    title: "Free RSS readers for tech news: 5 compared",
+    subtitle: "Five RSS readers compared on free-plan limits and self-hosting, the tech news feeds worth adding first, and when a daily brief is less work.",
     tag: "Tools & Comparisons",
     category: "comparisons",
     excerpt:
-      "Free-plan feed limits, platforms and self-hosting for five RSS readers, and when a daily digest suits you better than a reader.",
+      "Free-plan feed limits, platforms and self-hosting for five RSS readers, eight tech news feeds to start with, and when a daily digest suits you better than a reader.",
     author: "Tarun Tomar",
-    readTime: "10 min read",
+    readTime: "11 min read",
     date: "April 25, 2026",
-    updated: "October 28, 2026",
+    updated: "December 4, 2026",
     image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&h=630&fit=crop&auto=format",
     relatedSlugs: ["feedly-alternatives", "inoreader-alternatives", "newsblur-alternatives"],
     sources: [],
     sections: [
       {
         paragraphs: [
-          "For most people the best RSS reader is Inoreader, which includes the most on its free plan; Feedly is the easiest to start with, NewsBlur is the open-source pick with a hosted option, and FreshRSS and Miniflux are the best free readers to host yourself. All five have a free option, and all five were still actively maintained when we checked in October 2026.",
+          "For keeping up with tech news, most people do best with Inoreader, which includes the most on its free plan; Feedly is the easiest to start with, NewsBlur is the open-source pick with a hosted option, and FreshRSS and Miniflux are the best free readers to host yourself. All five have a free option, and all five were still actively maintained when we checked in October 2026.",
           "RSS remains the way to follow specific publications, blogs, and newsletters without algorithmic interference: you choose the sources, and you see everything they publish. If you would rather not choose sources at all, an AI brief like [Trace](/brief), which we make, is the other route, and we compare the two at the end.",
           "How we picked: we compared readers on free-plan limits, price, self-hosting, AI features, and how pleasant they are to read in every day, and we rechecked plans, prices, and recent releases in October 2026. Plans change, so confirm on each site before you pay."
         ]
@@ -1436,7 +1437,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Why RSS Still Matters in 2026",
         paragraphs: [
           "Social media algorithms decide what you see based on engagement, not importance. Newsletters bury the signal in promotional content. AI digests are great for breadth but strip away the serendipity of browsing your curated sources.",
-          "RSS solves all these problems. You choose the sources. You see everything they publish, in reverse chronological order, with no algorithmic filtering. It's the most democratic form of content consumption.",
+          "With RSS you choose the sources and see everything they publish, newest first, with nothing filtered or reordered for engagement.",
           "Plus, RSS is portable. You can export your subscriptions from any reader as an OPML file and import them into another in seconds. You're never locked into one platform."
         ]
       },
@@ -1461,14 +1462,48 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        heading: "RSS vs. AI News Digests: Which Should You Use?",
+        heading: "Tech News Feeds to Start With",
         paragraphs: [
-          "RSS readers and AI news digests serve different purposes. RSS gives you control — you choose every source and see everything they publish. AI digests give you curation — a tool decides what's important and summarizes it for you.",
-          "The best approach for most people is a hybrid: use an AI digest (Trace, which we make, is one) for your daily catch-up across broad topics, and an RSS reader for the specific publications and blogs you follow closely.",
-          "RSS is also ideal for low-frequency sources — blogs that publish once a month, indie developers who ship quarterly updates, researchers who post papers sporadically. These sources get lost in algorithmic feeds but shine in RSS.",
-          "If you only have time for one tool, an AI-curated digest will cover more ground with less effort. But if you want depth and control in specific domains, supplement with RSS."
+          "A reader is only as good as its feeds. These eight cover most of tech and AI news between them, and each worked when we checked in December 2026. Paste the address into any of the readers above.",
+        ],
+        bullets: [
+          "The Verge (consumer tech and the big companies): https://www.theverge.com/rss/index.xml",
+          "Ars Technica (deeper technical reporting): https://feeds.arstechnica.com/arstechnica/index",
+          "Engadget (gadgets and launches): https://www.engadget.com/rss.xml",
+          "Wired (longer features): https://www.wired.com/feed/rss",
+          "MIT Technology Review (AI and research): https://www.technologyreview.com/feed/",
+          "404 Media (independent tech reporting): https://www.404media.co/rss/",
+          "Hacker News front page, through hnrss.org: https://hnrss.org/frontpage",
+          "Simon Willison's weblog (hands-on AI notes): https://simonwillison.net/atom/everything/",
+        ]
+      },
+      {
+        paragraphs: [
+          "Expect a lot of overlap: when a big story breaks, most of these feeds run it within hours, so the same news arrives five or six times. Folders and mark-as-read help, and Inoreader's paid rules can filter by keyword. Start with three or four feeds and add more only when you finish each day's list.",
+        ]
+      },
+      {
+        heading: "RSS Reader or a Daily Brief for Tech News?",
+        paragraphs: [
+          "An RSS reader gives you control: you pick every source and see everything it publishes. The cost is time. Eight busy tech feeds can add a few hundred items a day, many of them the same story from different outlets.",
+          "A daily brief does the picking and the grouping for you. [Trace](/brief), which we make, reads over 100 sources each morning, groups each tech and AI story across the outlets that covered it, sums it up in a few lines and links every report. It takes about five minutes, is free, and comes as a web page or a morning email, with no feeds to set up. It is not an RSS reader: you can't add your own sources.",
+          "Many people use both: a daily brief for the day's big stories, and an RSS reader for the blogs and niche sources they follow closely. RSS is especially good for sources that post rarely, like a personal blog that publishes once a month, which get lost in busier feeds.",
         ]
       }
+    ],
+    faqs: [
+      {
+        question: "What is the best RSS reader for keeping up with tech news?",
+        answer: "Inoreader includes the most on its free plan (150 feeds and search). Feedly is the easiest to start with, NewsBlur is open source with a hosted option, and FreshRSS or Miniflux are free if you host them yourself.",
+      },
+      {
+        question: "Which tech news sites have RSS feeds?",
+        answer: "Most do. The Verge, Ars Technica, Engadget, Wired, MIT Technology Review and 404 Media all publish feeds, and hnrss.org offers feeds for the Hacker News front page. The addresses are listed in this guide.",
+      },
+      {
+        question: "Is there something simpler than an RSS reader for tech news?",
+        answer: "Yes. A daily brief picks and groups the day's stories for you. Trace, which we make, is a free daily brief of tech and AI news: each story is grouped across outlets, summarised and linked to its sources, and it takes about five minutes to read.",
+      },
     ]
   },
   {
