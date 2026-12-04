@@ -269,7 +269,8 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </RichParagraph>
                 ))}
                 {section.bullets && (
-                  <ul>
+                  // break-words: some bullets carry long feed URLs that would overflow a phone screen.
+                  <ul className="break-words">
                     {section.bullets.map((bullet, bulletIndex) => (
                       <li key={`${post.slug}-section-${index}-bullet-${bulletIndex}`}><InlineLinks>{bullet}</InlineLinks></li>
                     ))}
