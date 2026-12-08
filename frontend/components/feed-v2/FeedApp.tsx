@@ -2004,6 +2004,24 @@ export default function FeedApp({
               <span className="sponsor-desc">Look up any US stock: financials, valuation, earnings, analyst targets and news. Follow up to five stocks free.</span>
               <span className="sponsor-visit">Visit website <ArrowUpRight size={13} aria-hidden="true" /></span>
             </a>
+            <a
+              className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
+              href="https://promptcut.pro/?utm_source=trace&utm_medium=feed_tools_rail"
+              target="_blank"
+              rel="noopener"
+              aria-label="Promptcut, from the maker of Trace. Visit website"
+              onClick={() => trackFeedItemClicked('promptcut', 'house', 'Promptcut')}
+            >
+              <span className="sponsor-label">From the maker of Trace</span>
+              <span className="sponsored-tool-heading">
+                {/* Its own icon: Google's favicon service doesn't know the new domain yet. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="rail-logo" src="https://promptcut.pro/assets/site/favicon-32.png" alt="" loading="lazy" />
+                <span className="sponsor-title">Promptcut</span>
+              </span>
+              <span className="sponsor-desc">A Mac app that edits your videos using AI. It cuts pauses and retakes and adds captions, B-roll and music.</span>
+              <span className="sponsor-visit">Visit website <ArrowUpRight size={13} aria-hidden="true" /></span>
+            </a>
           </div>
           {homeSponsors.length < SPONSOR_SLOTS && (
             <PromoSlot
