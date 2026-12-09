@@ -1,5 +1,7 @@
 [Unit]
-Description=Trace pipeline: trending + enrich + assemble (20 min cadence)
+Description=Trace pipeline: trending + assemble (20 min cadence)
+# Firecrawl enrichment (--enrich-coverage) retired 2026-12-09: it added ~47 outlets in two weeks and its
+# docker stack used ~6 GB of the shared disk. ~/firecrawl stays; `docker compose up -d` there brings it back.
 Wants=network-online.target
 After=network-online.target
 
@@ -8,6 +10,6 @@ Type=oneshot
 TimeoutStartSec=30min
 WorkingDirectory=%h/trace/backend
 EnvironmentFile=%h/trace/.env
-ExecStart=/usr/bin/flock -n %h/trace/.pipeline.lock %h/trace/.venv/bin/python -u -m v3.scheduler --jobs trending assemble --audience all --force-pools --enrich-coverage --enrich-top 10 --enrich-max-per-topic 4 --skip-notifications
+ExecStart=/usr/bin/flock -n %h/trace/.pipeline.lock %h/trace/.venv/bin/python -u -m v3.scheduler --jobs trending assemble --audience all --force-pools --skip-notifications
 StandardOutput=append:%h/trace/logs/pipeline.log
 StandardError=append:%h/trace/logs/pipeline.log
