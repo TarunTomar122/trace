@@ -75,6 +75,14 @@ class TikTokCarouselTests(unittest.TestCase):
         self.youtube.assert_not_called()
         self.tiktok.assert_not_called()
 
+    def test_a_tiktok_only_rerun_with_fresh_slides_needs_no_hosted_video(self):
+        self.docs["2026-11-15-cybercab"] = {"buffer_post_id": "p0", "status": "sent", "caption": "c",
+                                            "video_url": "https://m/reel.mp4"}
+        self.hosted = False
+        self.assertEqual(self.run_flow(tiktok_only=True), 0)
+        self.youtube.assert_not_called()
+        self.tiktok.assert_called_once()
+
     def test_a_retry_hosts_the_new_slides_not_the_old_ones(self):
         self.docs["2026-11-15-cybercab"] = {"buffer_post_id": "p0", "status": "sent", "video_url": "https://m/reel.mp4",
                                             "caption": "c", "tiktok_slide_urls": ["https://m/old.jpg"], "tiktok_status": "error"}

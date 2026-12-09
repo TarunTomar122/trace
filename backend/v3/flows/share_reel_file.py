@@ -156,11 +156,16 @@ def run(args: argparse.Namespace) -> int:
     if posted:
         where = existing.get("buffer_post_id") or ("Instagram by hand" if existing.get("instagram_manual") else "no Instagram")
         _log(f"{args.slug} is already out ({where}, {existing.get('status')}); only the other channels are tried")
+        # A rerun reuses the hosted video (and slides), which the VPS deletes 14 days after posting.
+        # Only a TikTok-only rerun with fresh slides doesn't need them. Checked in dry runs too, so
+        # scheduling a dead rerun fails at once rather than when the timer fires.
+        needs_hosted = not (args.tiktok_only and carousel)
+        if existing.get("video_url") and existing.get("caption") and needs_hosted \
+                and not still_hosted(existing["video_url"]):
+            _log(f"{args.slug}: its hosted video is gone (reel videos are deleted 14 days after posting); "
+                 "nothing re-shared. To post it again, schedule it under a new slug.")
+            return 1
         if existing.get("video_url") and existing.get("caption") and not args.dry_run:
-            if not still_hosted(existing["video_url"]):
-                _log(f"{args.slug}: its hosted video is gone (reel videos are deleted 14 days after posting); "
-                     "nothing re-shared. Schedule it again with a fresh upload to repost it.")
-                return 1
             cover_ms = existing.get("cover_ms", int(args.cover_at * 1000))
             title = args.title or existing.get("youtube_title", "")
             if not args.tiktok_only:

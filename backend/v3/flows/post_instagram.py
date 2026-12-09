@@ -452,6 +452,10 @@ def prune_media(now: datetime) -> None:
         return
     cutoff = now.timestamp() - KEEP_MEDIA_DAYS * 86400
     for folder in MEDIA_DIR.iterdir():
+        # reels/ holds every hand-made reel; its videos are pruned file by file after 14 days (trace-reels
+        # tools/vps_reel_dedupe.sh) and its covers are kept, so it must never go as one old folder.
+        if folder.name == "reels":
+            continue
         if folder.is_dir() and folder.stat().st_mtime < cutoff:
             shutil.rmtree(folder, ignore_errors=True)
 

@@ -9,14 +9,14 @@ Actions keeps push notifications plus manual/replay workflows.
 - Host: `vps` (`144.217.6.112`, user `ubuntu`), repo at `~/trace`
 - Python: `~/trace/.venv` (3.14), secrets: `~/trace/.env` (chmod 600, gitignored)
 - Service account: `~/.config/trace/service-account.json` (chmod 600)
-- Firecrawl (self-hosted): `http://localhost:3002` (`FIRECRAWL_URL` in `.env`)
+- Firecrawl (self-hosted, `http://localhost:3002`): retired 2026-12-09 to free ~8 GB of the shared disk; it added ~47 outlets in its last two weeks. `~/firecrawl` is kept: `docker compose up -d` there and `--enrich-coverage` in the pipeline unit bring it back.
 - Logs: `~/trace/logs/`
 
 ## Units (`~/.config/systemd/user/`)
 
 | Unit | Cadence | Command |
 |---|---|---|
-| `trace-pipeline.service/.timer` | every 20 min (`:00/:20/:40`) | `scheduler --jobs trending assemble --audience all --force-pools --enrich-coverage --enrich-top 10 --skip-notifications` |
+| `trace-pipeline.service/.timer` | every 20 min (`:00/:20/:40`) | `scheduler --jobs trending assemble --audience all --force-pools --skip-notifications` (no `--enrich-coverage` since 2026-12-09) |
 | `trace-pulse.service/.timer` | every 3 h | `scheduler --jobs pulse assemble --audience all --force-pools` |
 | `trace-foryou.service/.timer` | daily 03:30 UTC | `scheduler --jobs for_you --audience all` |
 | `trace-newsletter.service/.timer` | daily 08:30 Europe/London | `v3.flows.send_audience_newsletter` |
