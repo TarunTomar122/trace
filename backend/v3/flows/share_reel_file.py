@@ -46,6 +46,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +70,15 @@ REELS_TO_TIKTOK = os.getenv("TIKTOK_REELS") == "1"
 
 def _log(message: str) -> None:
     print(f"[{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}] [reel-file] {message}", flush=True)
+
+
+def still_hosted(url: str) -> bool:
+    """Whether a hosted reel file still serves. The VPS deletes reel videos and slides 14 days after
+    posting (trace-reels tools/vps_reel_dedupe.sh), so a late rerun must not hand Buffer a dead link."""
+    try:
+        return requests.head(url, timeout=20, allow_redirects=True).status_code == 200
+    except requests.RequestException:
+        return False
 
 
 def video_asset(video_url: str, cover_ms: int) -> dict:
@@ -147,6 +157,10 @@ def run(args: argparse.Namespace) -> int:
         where = existing.get("buffer_post_id") or ("Instagram by hand" if existing.get("instagram_manual") else "no Instagram")
         _log(f"{args.slug} is already out ({where}, {existing.get('status')}); only the other channels are tried")
         if existing.get("video_url") and existing.get("caption") and not args.dry_run:
+            if not still_hosted(existing["video_url"]):
+                _log(f"{args.slug}: its hosted video is gone (reel videos are deleted 14 days after posting); "
+                     "nothing re-shared. Schedule it again with a fresh upload to repost it.")
+                return 1
             cover_ms = existing.get("cover_ms", int(args.cover_at * 1000))
             title = args.title or existing.get("youtube_title", "")
             if not args.tiktok_only:

@@ -25,6 +25,7 @@ class TikTokCarouselTests(unittest.TestCase):
         (self.tmp / "tt.txt").write_text("TikTok caption #technews")
         self.store = FakeStore([])
         self.docs = self.store.db.data.setdefault(srf.COLLECTION, {})
+        self.hosted = True
 
     def args(self, **overrides):
         return argparse.Namespace(**{
@@ -42,7 +43,8 @@ class TikTokCarouselTests(unittest.TestCase):
                 patch.object(srf, "wait_until_sent", return_value={"status": "sent", "externalLink": "https://ig/x"}), \
                 patch.object(srf, "share_to_youtube") as self.youtube, \
                 patch.object(srf, "host_slides", side_effect=lambda s, f: [f"https://m/{f}/{i:02d}.jpg" for i in range(1, len(s) + 1)]) as self.host, \
-                patch.object(srf, "share_to_tiktok") as self.tiktok:
+                patch.object(srf, "share_to_tiktok") as self.tiktok, \
+                patch.object(srf, "still_hosted", return_value=self.hosted):
             return srf.run(self.args(**overrides))
 
     def test_the_story_goes_to_tiktok_as_a_photo_carousel(self):
@@ -64,6 +66,14 @@ class TikTokCarouselTests(unittest.TestCase):
         self.ig_post.assert_not_called()
         self.tiktok.assert_called_once()
         self.host.assert_called_once()
+
+    def test_a_late_rerun_whose_video_was_deleted_posts_nothing(self):
+        self.docs["2026-11-15-cybercab"] = {"buffer_post_id": "p0", "status": "sent", "caption": "c",
+                                            "video_url": "https://m/reel.mp4", "tiktok_slide_urls": ["https://m/1.jpg"]}
+        self.hosted = False
+        self.assertEqual(self.run_flow(tiktok_slides=None, tiktok_caption_file=None), 1)
+        self.youtube.assert_not_called()
+        self.tiktok.assert_not_called()
 
     def test_a_retry_hosts_the_new_slides_not_the_old_ones(self):
         self.docs["2026-11-15-cybercab"] = {"buffer_post_id": "p0", "status": "sent", "video_url": "https://m/reel.mp4",
