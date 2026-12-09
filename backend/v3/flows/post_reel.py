@@ -323,8 +323,13 @@ def host_reel(work: Path, folder: str) -> tuple[str, str]:
     """Copy the MP4 and cover under MEDIA_DIR and check both public URLs serve them."""
     target = MEDIA_DIR / folder
     target.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(work / "reel.mp4", target / "reel.mp4")
-    shutil.copyfile(work / "cover.jpg", target / "cover.jpg")
+    for name in ("reel.mp4", "cover.jpg"):
+        # Copy then rename: Buffer never fetches a half-written file, and a hosted file that is
+        # hard-linked to its ~/reel-queue upload (trace-reels tools/vps_reel_dedupe.sh) is replaced,
+        # not rewritten in place, so an interrupted copy can't truncate both.
+        part = target / f"{name}.part"
+        shutil.copyfile(work / name, part)
+        os.replace(part, target / name)
     video_url, cover_url = f"{MEDIA_URL}/{folder}/reel.mp4", f"{MEDIA_URL}/{folder}/cover.jpg"
     for url, kind in ((video_url, "video/mp4"), (cover_url, "image/jpeg")):
         response = requests.head(url, timeout=20, allow_redirects=True)
