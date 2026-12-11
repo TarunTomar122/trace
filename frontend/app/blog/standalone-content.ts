@@ -85,10 +85,10 @@ export const standaloneBlogPosts: StandaloneBlogPost[] = [
     title: "AI news apps: 6 compared on price and platforms",
     tag: "AI & Tech",
     category: "ai-tools",
-    excerpt: "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, where it runs, and how it summarizes. We make Trace.",
+    excerpt: "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
     readTime: "8 min read",
     date: "June 22, 2026",
-    updated: "October 28, 2026",
+    updated: "December 11, 2026",
     image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=630&fit=crop&auto=format",
   },
   {

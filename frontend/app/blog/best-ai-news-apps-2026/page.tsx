@@ -19,7 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "AI news apps: 6 compared on price and platforms | Trace",
   description:
-    "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, where it runs, and how it summarizes. We make Trace.",
+    "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
   keywords: [
     "best AI news app",
     "AI news app",
@@ -27,6 +27,8 @@ export const metadata: Metadata = {
     "particle news app",
     "best AI news app android",
     "AI news summary app",
+    "short daily news summary app",
+    "app for short daily news summaries",
     "free AI news app",
     "news aggregator with AI",
     "tech news app 2026",
@@ -41,12 +43,12 @@ export const metadata: Metadata = {
     type: "article",
     title: "AI news apps: 6 compared on price and platforms",
     description:
-      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, where it runs, and how it summarizes. We make Trace.",
+      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
     url: `${SITE_BASE_URL}/blog/best-ai-news-apps-2026`,
     siteName: "Trace",
     locale: "en_US",
     publishedTime: "2026-05-04T00:00:00Z",
-    modifiedTime: "2026-10-28T00:00:00Z",
+    modifiedTime: "2026-12-11T00:00:00Z",
     authors: ["https://x.com/tarat_211"],
     images: [
       {
@@ -61,7 +63,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AI news apps: 6 compared on price and platforms",
     description:
-      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, where it runs, and how it summarizes. We make Trace.",
+      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
     images: [`${SITE_BASE_URL}/twitter-image`],
     creator: "@tarat_211",
   },
@@ -72,10 +74,10 @@ export default function BlogPost() {
   const blogPostSchema = generateBlogPostingSchema({
     headline: "AI news apps: 6 compared on price and platforms",
     description:
-      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, where it runs, and how it summarizes. We make Trace.",
+      "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
     url: `${SITE_BASE_URL}/blog/best-ai-news-apps-2026`,
     datePublished: "2026-05-04T00:00:00Z",
-    dateModified: "2026-10-28T00:00:00Z",
+    dateModified: "2026-12-11T00:00:00Z",
     authorName: "Tarun Tomar",
     authorUrl: `${SITE_BASE_URL}/about`,
   });
@@ -91,6 +93,11 @@ export default function BlogPost() {
       question: "Which AI news app should I use?",
       answer:
         "It depends on what you read. For general news, Particle and Inshorts give short summaries. For bias-aware reading, Ground News. For full control over your sources, Feedly. For tech and AI news only, Trace, which we make, is a free, open-source brief that groups each story once across 100+ sources and summarizes it.",
+    },
+    {
+      question: "Which app gives a short daily news summary?",
+      answer:
+        "For general news, Inshorts condenses each story to about 60 words, and Particle gives short bullet-point summaries with a free daily push of top stories. For tech and AI news, Trace, which we make, has a free daily brief of 5, 10 or 15 stories, on the web or by email, each with a short summary and links to the original reports, and then it ends.",
     },
     {
       question: "Are there any free AI news apps?",
@@ -158,7 +165,7 @@ export default function BlogPost() {
             AI News Apps: 6 Compared on Price and Platforms
           </h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span>Updated <time dateTime="2026-10-28">October 28, 2026</time></span>
+            <span>Updated <time dateTime="2026-12-11">December 11, 2026</time></span>
             <span>8 min read</span>
             <span>By <a href="https://x.com/tarat_211" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400">Tarun Tomar</a></span>
           </div>
@@ -171,14 +178,26 @@ export default function BlogPost() {
             compares coverage across the political spectrum; Feedly adds AI to
             an RSS reader on its Pro+ plan; and NewsX summarizes general news one
             article at a time. For tech and AI news only, there is Trace, which
-            we make. Below is what each costs, where it runs, and who it suits.
+            we make. Below is what each costs, how long its summaries are, and
+            who it suits.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
             <strong>How we picked:</strong> we compared each app on what it
             covers, how it summarizes (one article at a time, or the whole story
-            across outlets), price, and how quickly you can finish. Prices and
-            store listings were rechecked in October 2026. We make Trace, so
-            it&apos;s listed separately below.
+            across outlets), how long the summaries are, price, and how quickly
+            you can finish. Prices and
+            store listings were rechecked in October 2026; summary length was
+            added in December 2026. We make Trace, so it&apos;s listed
+            separately below.
+          </p>
+
+          <p className="text-gray-600 dark:text-gray-400">
+            <strong>If you want a short daily summary:</strong> Inshorts gives
+            about 60 words per story, and Particle gives a few bullet points per
+            story plus a free daily push of top news. Both cover general news.
+            For tech and AI only, Trace (ours) gives you 5, 10 or 15 stories a
+            day, on the web or by email at 08:30 UK time, each with a short
+            summary and its sources, and then it ends.
           </p>
 
           <BlogEmailCard slug="best-ai-news-apps-2026" placement="intro" />
@@ -194,6 +213,7 @@ export default function BlogPost() {
                   <th className="border border-gray-200 dark:border-gray-800 px-4 py-2 text-left">Price</th>
                   <th className="border border-gray-200 dark:border-gray-800 px-4 py-2 text-left">Best For</th>
                   <th className="border border-gray-200 dark:border-gray-800 px-4 py-2 text-left">AI Summaries</th>
+                  <th className="border border-gray-200 dark:border-gray-800 px-4 py-2 text-left">Summary Length</th>
                 </tr>
               </thead>
               <tbody>
@@ -202,36 +222,42 @@ export default function BlogPost() {
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free / paid plans</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Power Users</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓ (Pro+ only)</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">No summary on the free plan; Leo summaries on Pro+</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2 font-medium">Ground News</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free / paid plans</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Bias-Aware Reading</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓ Bias comparison</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">AI comparison of left, center and right coverage, on stories with enough sources</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2 font-medium">Inshorts</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">General News (India)</td>
-                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓ 60-word summaries</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">About 60 words per story</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2 font-medium">Particle</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free / $2.99/mo</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Fast Catch-Up</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">A few bullet points per story</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2 font-medium">NewsX</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">General News</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓ One per article</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">A short summary per article</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2 font-medium">Trace (ours)</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Free</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">Tech &amp; AI News</td>
                   <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">✓ One per story, across outlets</td>
+                  <td className="border border-gray-200 dark:border-gray-800 px-4 py-2">A short summary per story; 5, 10 or 15 stories a day</td>
                 </tr>
               </tbody>
             </table>
@@ -335,6 +361,7 @@ export default function BlogPost() {
           <ul className="list-disc list-inside text-gray-600 dark:text-gray-400 mb-4">
             <li>Clear summaries with source transparency</li>
             <li>Follow-up questions on stories</li>
+            <li>Free daily digest push notification of top news</li>
             <li>Good for major news events</li>
           </ul>
           <p className="text-gray-600 dark:text-gray-400">
@@ -400,8 +427,9 @@ export default function BlogPost() {
             Which AI News App Should You Use?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            For general news, Particle or Inshorts. For bias-aware reading,
-            Ground News. If you want to choose every source yourself, Feedly.
+            For short summaries of general news, Inshorts or Particle, which
+            also has a free daily push of top news. For bias-aware reading, Ground News. If you want to choose every
+            source yourself, Feedly.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
             If you only follow tech and AI news, Trace (ours) is free, groups
