@@ -18,6 +18,13 @@ tar -xzf "$tarball" -C "$next"
 test -f "$next/server.js"
 test -z "$(find "$next" -maxdepth 3 -name '.env*' -print -quit)"
 cp -an "$prev/.next/static/." "$next/.next/static/"
+# A Mac build only ships darwin sharp; without the linux one /_next/image fails. Reuse the live release's.
+for d in sharp-linux-x64 sharp-libvips-linux-x64; do
+  if [[ ! -d $next/node_modules/@img/$d && -d $prev/node_modules/@img/$d ]]; then
+    mkdir -p "$next/node_modules/@img"
+    cp -a "$prev/node_modules/@img/$d" "$next/node_modules/@img/$d" && echo "copied $d from the live release"
+  fi
+done
 chown -R root:trace-web "$next"
 chmod -R g+rX,o-rwx "$next"
 mkdir -p "$next/.next/cache"
