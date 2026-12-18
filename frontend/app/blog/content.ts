@@ -126,7 +126,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "best-way-to-keep-up-with-ai-news-daily",
     title: "The Best Way to Keep Up With AI News Daily",
-    subtitle: "A ten-minute routine, and a comparison of Trace, The Rundown AI, TLDR AI and Hacker News by reading time, sources and cost.",
+    subtitle: "A ten-minute routine, and a comparison of The Rundown AI, TLDR AI, Feedly, Google News and Hacker News by reading time, sources and cost, plus Trace, which we make.",
     tag: "AI & Tech",
     category: "ai-tools",
     excerpt:
@@ -134,7 +134,7 @@ export const blogPosts: BlogPost[] = [
     author: "Tarun Tomar",
     readTime: "7 min read",
     date: "November 20, 2026",
-    updated: "December 4, 2026",
+    updated: "December 18, 2026",
     image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=630&fit=crop&auto=format",
     relatedSlugs: [
       "daily-tech-news-summary-with-sources",
@@ -145,13 +145,15 @@ export const blogPosts: BlogPost[] = [
       { title: "The Rundown AI", url: "https://www.therundown.ai/", publisher: "The Rundown AI" },
       { title: "TLDR AI", url: "https://tldr.tech/ai", publisher: "TLDR" },
       { title: "Hacker News", url: "https://news.ycombinator.com/", publisher: "Y Combinator" },
+      { title: "Feedly", url: "https://feedly.com/", publisher: "Feedly" },
+      { title: "Google News", url: "https://news.google.com/", publisher: "Google" },
     ],
     sections: [
       {
         heading: "The Short Answer",
         paragraphs: [
           "Pick one daily summary you can finish, with links to the original reporting. Use a discussion site like Hacker News only for the one or two stories that matter to your work. Save long analysis for a set time once a week.",
-          "For the daily summary, [Trace](/brief), which we make, is a free option: it reads over 100 sources each morning, groups each AI and tech story across the outlets that covered it, sums it up in a few lines and links every report. It takes about five minutes, on the web or as a morning email. The Rundown AI and TLDR AI are free daily emails that many people use for the same job. The comparison below shows where each one fits."
+          "For the daily summary, [Trace](/brief), which we make, is a free option: it reads over 100 sources each morning, groups each AI and tech story across the outlets that covered it, sums it up in a few lines and links every report. It takes about five minutes, on the web or as a morning email. The Rundown AI and TLDR AI are free daily emails that many people use for the same job. If you would rather pick your own sources, Feedly (an RSS reader) and Google News (a personalized feed) are common choices, though neither gives you a daily summary that ends. The comparison below shows where each one fits."
         ]
       },
       {
@@ -159,6 +161,8 @@ export const blogPosts: BlogPost[] = [
         bullets: [
           "The Rundown AI: a free daily email about AI news and tools, written in a friendly newsletter style. The same company also runs tech and robotics newsletters. A few minutes per issue.",
           "TLDR AI: a free weekday email of short AI summaries, usually with one linked article per item. Quick to scan, a few minutes per issue. TLDR also has newsletters on other tech topics.",
+          "Feedly: an RSS reader where you choose every source yourself. The free plan follows up to 100 sources; Leo, its AI assistant for filtering and summaries, is on the paid Pro+ plan. It suits people who want full control; reading time depends on how many feeds you add.",
+          "Google News: a free, personalized feed across world, business and tech news, with a topics list you can follow and Full Coverage pages that show how different outlets reported a big story. Its main feed shows headlines and links rather than a written summary, AI is one topic among many, and reading time depends on how much you follow.",
           "Hacker News: community-ranked links and comment threads, with no summaries. Free. The comments often add detail the reporting misses, but there's no natural end to reading it.",
           "X (Twitter): often the first place AI labs and researchers post announcements, and the noisiest. Free to read. Useful if you follow a short, deliberate list; easy to lose an hour to.",
           "Trace (ours): a web feed and a daily morning email covering AI and the wider tech industry. Each story groups the coverage from several outlets and links them. About five minutes. Free, with no account needed to read."
@@ -184,6 +188,8 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           "Pick The Rundown AI if you want AI news in an email with a friendly voice and tool recommendations.",
           "Pick TLDR AI if you want the quickest possible scan of short items and don't mind one link per story.",
+          "Pick Feedly if you want to choose every AI blog and lab feed yourself and don't mind setting it up. Add Pro+ if you want Leo to filter and summarize.",
+          "Pick Google News if AI and tech are only part of what you follow and you want world and local news in the same place.",
           "Pick Trace if you want AI alongside the rest of tech, one story per event instead of the same news from several outlets, and the sources linked so you can check the details. It also works outside the inbox: on the web, in a Chrome new tab, and through AI assistants.",
           "Whichever you choose, one daily summary is enough. Two newsletters covering the same AI news mostly give you the same stories twice."
         ]
@@ -204,6 +210,10 @@ export const blogPosts: BlogPost[] = [
       {
         question: "Is there a free alternative to TLDR or The Rundown AI?",
         answer: "Yes. Trace is a free daily brief of AI and tech news, on the web and by email. Each story groups the coverage from several outlets and links them.",
+      },
+      {
+        question: "Can I use Feedly or Google News to keep up with AI news?",
+        answer: "Yes, if you want to pick the sources yourself. Feedly is an RSS reader: free for up to 100 sources, with AI summaries on the paid Pro+ plan. Google News is a free personalized feed where you can follow topics and sources. Neither gives you a short daily summary that ends, so set a time limit.",
       },
       {
         question: "Do I need X (Twitter) to keep up with AI news?",
@@ -1333,7 +1343,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Building Your AI News Routine",
         paragraphs: [
-          "Read one digest in the morning for breadth, and give it a fixed time limit. For tech and AI, that can be the [Trace brief](/brief) or its daily email. Our guide to [the best way to keep up with AI news daily](/blog/best-way-to-keep-up-with-ai-news-daily) compares it with The Rundown AI, TLDR AI and Hacker News.",
+          "Read one digest in the morning for breadth, and give it a fixed time limit. For tech and AI, that can be the [Trace brief](/brief) or its daily email. Our guide to [the best way to keep up with AI news daily](/blog/best-way-to-keep-up-with-ai-news-daily) compares it with The Rundown AI, TLDR AI, Feedly, Google News and Hacker News.",
           "For the one or two stories that matter to your work, open the original sources. The summary tells you what to look at; the reporting has the details.",
           "Save long pieces for a set reading time later in the week rather than reading them during your catch-up. See our [guide to staying updated with tech news](/blog/how-to-stay-updated-with-tech-news) for a full routine, and our [guide to beating information overload](/blog/information-overload-solutions) if the problem is volume rather than tools."
         ]
