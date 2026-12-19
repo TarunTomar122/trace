@@ -3,7 +3,7 @@ import { StructuredDataList } from '@/components/StructuredData';
 import {
   generateHomeApplicationSchema,
 } from '@/lib/home-seo';
-import { generateFAQSchema } from '@/lib/seo';
+import { generateFAQSchema, OG_IMAGE_URL } from '@/lib/seo';
 import LandingScreen, { LANDING_FAQ } from '@/components/feed-v2/LandingScreen';
 import LandingAuthRedirect from './LandingAuthRedirect';
 import LandingShowcase from '@/components/feed-v2/LandingShowcase';
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://www.yourtrace.online/opengraph-image?v=redesign-2026-10",
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Trace: free daily tech and AI news digest",

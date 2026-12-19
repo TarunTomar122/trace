@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "AI news apps: 6 compared on price and platforms — Trace",
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
     title: "AI news apps: 6 compared on price and platforms",
     description:
       "Trace, Feedly, Ground News, Inshorts, Particle and NewsX side by side: what each costs, how long its summaries are, and who it suits. We make Trace.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

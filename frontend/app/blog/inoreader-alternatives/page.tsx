@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Inoreader Alternatives — Trace",
@@ -61,7 +63,7 @@ export const metadata: Metadata = {
     title: "Inoreader alternatives: 7 readers and their free plans",
     description:
       "Feedly, NewsBlur, FreshRSS, Miniflux, Feedbin, The Old Reader and NetNewsWire: free-plan limits, prices and which you can self-host. Plus Trace, which we make.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

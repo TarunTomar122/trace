@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Feedly Alternatives — Trace",
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
     title: "Feedly alternatives: free-plan limits for 6 RSS readers",
     description:
       "Inoreader, NewsBlur, Miniflux and three more against Feedly's free plan: feed limits, prices and open source. Includes Trace, which we make.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

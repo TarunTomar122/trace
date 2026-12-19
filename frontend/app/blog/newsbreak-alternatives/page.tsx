@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
 
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "NewsBreak Alternatives: Trace",
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
     title: "NewsBreak Alternatives: 6 Cleaner News Apps",
     description:
       "We compared 6 NewsBreak alternatives for readers who want cleaner, higher signal news.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

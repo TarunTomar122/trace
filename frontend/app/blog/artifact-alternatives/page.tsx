@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
@@ -45,13 +47,13 @@ export const metadata: Metadata = {
     publishedTime: "2026-06-22T00:00:00Z",
     modifiedTime: "2026-10-19T00:00:00Z",
     authors: ["https://x.com/tarat_211"],
-    images: [{ url: `${SITE_BASE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Artifact Alternatives — Trace" }],
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: "Artifact Alternatives — Trace" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Artifact alternatives: 5 AI news apps after the shutdown",
     description: "Artifact closed in 2024. Particle, Perplexity, Feedly, Inoreader and Ground News compared on price and summaries, plus Trace, which we make.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
 
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Pocket Alternatives: Trace",
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
     title: "Pocket Alternatives: 5 Read-It-Later Apps and Trace",
     description:
       "Pocket is gone. Five read-it-later apps, plus Trace, which we make.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

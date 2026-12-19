@@ -13,6 +13,7 @@ import { EDITORIAL_CSS } from '@/lib/editorial-pages-css';
 import { AGENTS_CSS } from '@/lib/agents-css';
 import { EXAMPLE_STORY } from '@/lib/example-story';
 import { HOME_FONT_VARS } from '@/lib/home-fonts';
+import { OG_IMAGE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Trace for AI Agents | Live Tech News MCP Server',
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://www.yourtrace.online/opengraph-image',
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: 'Trace live tech news for AI agents',

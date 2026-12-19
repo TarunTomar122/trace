@@ -45,17 +45,3 @@ export function OgWordmark({ size = 40 }: { size?: number }) {
     </div>
   );
 }
-
-/** A section label as the site draws it: the display serif on a highlighter mark. */
-export function OgMark({ children, size = 22 }: { children: string; size?: number }) {
-  return (
-    <div style={{ display: 'flex' }}>
-      <span style={{
-        fontFamily: OG.serif, fontSize: size, fontWeight: 500, lineHeight: 1.3, color: OG.ink,
-        backgroundColor: OG.highlight, padding: '0 6px',
-      }}>
-        {children}
-      </span>
-    </div>
-  );
-}

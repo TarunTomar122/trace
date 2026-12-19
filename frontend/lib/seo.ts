@@ -9,18 +9,20 @@ export const SITE_NAME = 'Trace';
 export const SITE_DESCRIPTION =
   'Aggregated tech news, build logs, architecture, open source, design, and product thinking for builders.';
 export const SITE_LOGO_URL = `${SITE_BASE_URL}/trace.png`;
+// Share images. Bump ?v= when the card changes (scripts/og-home-card.mjs) so X and others fetch it again.
+export const OG_IMAGE_URL = `${SITE_BASE_URL}/opengraph-image?v=morning-2026-12`;
 export const DEFAULT_OG_IMAGE = {
-  url: `${SITE_BASE_URL}/opengraph-image?v=redesign-2026-10`,
+  url: OG_IMAGE_URL,
   width: 1200,
   height: 630,
-  alt: "Trace: the fastest way to catch up on tech & AI news",
+  alt: "Trace: your morning in tech",
 };
 export const DEFAULT_OPEN_GRAPH = {
   siteName: SITE_NAME,
   locale: 'en_US',
   images: [DEFAULT_OG_IMAGE],
 };
-export const DEFAULT_TWITTER_IMAGE = `${SITE_BASE_URL}/twitter-image?v=redesign-2026-10`;
+export const DEFAULT_TWITTER_IMAGE = `${SITE_BASE_URL}/twitter-image?v=morning-2026-12`;
 const TITLE_SUFFIX = ` | ${SITE_NAME}`;
 
 // ─── Types ───────────────────────────────────────────────────────────────────

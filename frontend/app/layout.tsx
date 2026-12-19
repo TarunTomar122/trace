@@ -19,6 +19,7 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
   preload: true,
 });
+import { OG_IMAGE_URL, DEFAULT_TWITTER_IMAGE } from '@/lib/seo';
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
       "Trace reads 100+ tech sources, merges coverage of each event into one story and links every report. Free daily feed and 08:30 UK email. Open source.",
     images: [
       {
-        url: "https://www.yourtrace.online/opengraph-image?v=redesign-2026-10",
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Trace: free daily tech and AI news digest",
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
     title: "Trace: free daily tech and AI news digest",
     description:
       "Trace reads 100+ tech sources, merges coverage of each event into one story and links every report. Free daily feed and 08:30 UK email. Open source.",
-    images: ["https://www.yourtrace.online/twitter-image?v=redesign-2026-10"],
+    images: [DEFAULT_TWITTER_IMAGE],
   },
   robots: {
     index: true,

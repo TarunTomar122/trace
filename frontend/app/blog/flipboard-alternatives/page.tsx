@@ -9,6 +9,8 @@ import {
   generateBlogPostingSchema,
   generateBreadcrumbSchema,
   generateFAQSchema,
+  OG_IMAGE_URL,
+  DEFAULT_TWITTER_IMAGE,
 } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
     authors: ["https://x.com/tarat_211"],
     images: [
       {
-        url: `${SITE_BASE_URL}/opengraph-image`,
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Flipboard Alternatives — Trace",
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
     title: "Flipboard alternatives: 6 news apps and what they cost",
     description:
       "Google News, Apple News, SmartNews, Ground News and Feedly for general news, plus Trace if you only want tech. Who each suits and what it costs.",
-    images: [`${SITE_BASE_URL}/twitter-image`],
+    images: [DEFAULT_TWITTER_IMAGE],
     creator: "@tarat_211",
   },
 };

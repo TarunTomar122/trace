@@ -5,7 +5,7 @@ import { BlogEmailCard } from "@/components/BlogCTA";
 import PostList, { LeadPost, TopicNav } from "./PostList";
 import { blogPosts } from "./content";
 import { standaloneBlogPosts } from "./standalone-content";
-import { generateCollectionPageSchema, SITE_BASE_URL } from "@/lib/seo";
+import { generateCollectionPageSchema, SITE_BASE_URL, OG_IMAGE_URL, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Blog | Trace | Tech News, Productivity & AI Insights",
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     url: "https://www.yourtrace.online/blog",
     siteName: "Trace",
     type: "website",
-    images: [{ url: "https://www.yourtrace.online/opengraph-image", width: 1200, height: 630, alt: "Trace Blog" }],
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: "Trace Blog" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Blog | Trace",
     description:
       "Expert guides on staying updated with tech news, beating information overload, and building better news consumption habits.",
-    images: ["https://www.yourtrace.online/twitter-image"],
+    images: [DEFAULT_TWITTER_IMAGE],
   }
 };
 
