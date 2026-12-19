@@ -2002,8 +2002,7 @@ export default function FeedApp({
           <summary>Tools from Trace</summary>
           <div className="rail">
             <div className="rail-items">
-              {/* The maker's own products: not sponsors, take no paid slot. One label covers both. */}
-              <p className="rail-group">From the maker of Trace</p>
+              {/* The maker's own products: not sponsors, take no paid slot; the "Tools from Trace" heading says whose they are. */}
               <a
                 className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
                 href="https://stocksbrew.online/?utm_source=trace&utm_medium=feed_tools_rail"

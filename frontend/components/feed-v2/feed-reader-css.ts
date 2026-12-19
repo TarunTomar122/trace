@@ -943,10 +943,6 @@ body:has(> .xw) { background: #ffffff; }
 .xw .utility[open] summary::after { content: '\\2212'; }
 .xw .utility .rail { border: 0; border-radius: 0; }
 .xw .utility .rail-items { padding-bottom: 6px; }
-.xw .rail-group {
-  margin: 4px 0 2px; font-size: 10px; line-height: 1.5; font-weight: 700;
-  letter-spacing: 1.15px; text-transform: uppercase; color: #55565d;
-}
 .xw .utility .sponsored-tool-row { padding: 12px 0; }
 .xw .utility .sponsored-tool-row:hover { background: transparent; }
 .xw .utility .sponsored-tool-row:hover .sponsor-title { color: var(--blue); }
