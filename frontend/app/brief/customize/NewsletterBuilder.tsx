@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import { beaconTrack } from '@/lib/analytics/beacon';
-import { Check, Eye } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import LandingHeroSignup from '@/components/feed-v2/LandingHeroSignup';
 import { selectFromGroups, type PoolStory } from '@/lib/newsletter-select';
-import { faviconUrl, topicIcon } from '@/lib/topic-icons';
+import { faviconUrl } from '@/lib/topic-icons';
 import { bodyParagraphs } from '@/lib/body-text';
 import {
   DEFAULT_STORY_COUNT,
@@ -213,21 +213,18 @@ export default function NewsletterBuilder() {
           <p className="cz-hint">
             Pick what you care about, in any order. Pick none and you get the biggest stories across all of them.
           </p>
-          <div className="cz-tiles cz-tiles-topics">
+          <div className="cz-topics">
             {NEWSLETTER_TOPICS.map((topic) => {
               const on = chosen.has(topic.id);
               return (
-                <button key={topic.id} type="button" aria-pressed={on} onClick={() => toggleTopic(topic.id)} className="cz-tile">
-                  <span className="cz-tile-row">
-                    <span className="cz-tile-name">
-                      {(() => { const Icon = topicIcon(topic.id); return <Icon size={18} strokeWidth={2} aria-hidden="true" />; })()}
-                      {topic.label}
-                    </span>
-                    <span aria-hidden="true" className="cz-check">
-                      {on && <Check size={14} strokeWidth={3} />}
-                    </span>
+                <button key={topic.id} type="button" aria-pressed={on} onClick={() => toggleTopic(topic.id)} className="cz-topic">
+                  <span aria-hidden="true" className="cz-check">
+                    {on && <Check size={15} strokeWidth={3} />}
                   </span>
-                  <span className="cz-tile-sub">{topic.blurb}</span>
+                  <span>
+                    <span className="cz-topic-name">{topic.label}</span>
+                    <span className="cz-topic-sub">{topic.blurb}</span>
+                  </span>
                 </button>
               );
             })}
@@ -236,11 +233,11 @@ export default function NewsletterBuilder() {
 
         <fieldset className="cz-set">
           <legend className="cz-legend">How many stories</legend>
-          <div className="cz-tiles cz-tiles-3">
+          <div className="cz-counts">
             {STORY_COUNTS.map((count) => (
-              <button key={count} type="button" aria-pressed={prefs.count === count} onClick={() => update({ count })} className="cz-tile">
+              <button key={count} type="button" aria-pressed={prefs.count === count} onClick={() => update({ count })} className="cz-count">
                 <span className="cz-num">{count}</span>
-                <span className="cz-tile-sub">{COUNT_COPY[count]}</span>
+                <span className="cz-count-sub">{COUNT_COPY[count]}</span>
               </button>
             ))}
           </div>
@@ -248,11 +245,14 @@ export default function NewsletterBuilder() {
 
         <fieldset className="cz-set">
           <legend className="cz-legend">How you read it</legend>
-          <div className="cz-tiles cz-tiles-3 cz-tiles-format">
+          <div className="cz-formats">
             {STORY_FORMATS.map((format) => (
-              <button key={format} type="button" aria-pressed={prefs.format === format} onClick={() => update({ format })} className="cz-tile">
-                <span className="cz-fmt">{FORMAT_COPY[format].label}</span>
-                <span className="cz-tile-sub">{FORMAT_COPY[format].sub}</span>
+              <button key={format} type="button" aria-pressed={prefs.format === format} onClick={() => update({ format })} className="cz-format">
+                <span aria-hidden="true" className="cz-radio" />
+                <span>
+                  <span className="cz-topic-name">{FORMAT_COPY[format].label}</span>
+                  <span className="cz-topic-sub">{FORMAT_COPY[format].sub}</span>
+                </span>
               </button>
             ))}
           </div>
@@ -263,7 +263,7 @@ export default function NewsletterBuilder() {
             type="button"
             onClick={handleSave}
             disabled={save === 'saving' || authLoading || (Boolean(user) && !dirty)}
-            className="hp-btn hp-btn-dark"
+            className="bp-btn"
           >
             {save === 'saving'
               ? 'Saving…'
@@ -276,7 +276,7 @@ export default function NewsletterBuilder() {
           )}
           {save === 'error' && <p role="status" className="cz-err">{error}</p>}
           {user && (
-            <Link href="/feed?tab=profile" className="cz-link">
+            <Link href="/feed?tab=profile" className="bp-link">
               Back to profile
             </Link>
           )}
@@ -291,30 +291,32 @@ export default function NewsletterBuilder() {
             <LandingHeroSignup placement="box" source="daily_page" />
           </div>
         )}
+
+        <p className="cz-elsewhere">
+          Want to see a full edition first? <Link href="/brief" className="bp-link">Read past editions</Link>.
+          {' '}Or follow the news all day in <a href="/feed" className="bp-link">the feed</a>.
+        </p>
       </div>
 
       {/* Live preview: the sender's own allocation over today's stories. */}
       <div className="cz-preview">
         <div className="cz-preview-bar">
           <p className="cz-preview-label">
-            <Eye size={17} strokeWidth={2} aria-hidden="true" />
             Preview{poolDate ? ` · with ${displayDate(poolDate)}’s stories` : ''}
           </p>
           <p className="cz-read">≈ {readingMinutes(storyCount || prefs.count, prefs.format)} min read</p>
         </div>
-        <div className="cz-panel">
-          <div className="hp-mail-card">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/trace.webp" alt="" className="hp-mail-logo" />
-            <div>
-              <p className="hp-mail-name">Trace Daily</p>
-              <p className="hp-mail-promise">100% free <i>·</i> Every morning <i>·</i> Unsubscribe anytime</p>
-            </div>
-          </div>
+        <div className="cz-desk">
           <div className="cz-paper">
-            <div className="cz-paper-head">
-              <p>{storyCount || prefs.count} big things today</p>
+            <div className="cz-mailhead">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/trace.webp" alt="" />
+              <div>
+                <p className="cz-mail-name">Trace Daily</p>
+                <p className="cz-mail-promise">100% free · Every morning · Unsubscribe anytime</p>
+              </div>
             </div>
+            <p className="cz-paper-title">{storyCount || prefs.count} big things today</p>
             <div className="cz-paper-body">
               {pool === null && <p className="cz-empty">Loading today&rsquo;s stories…</p>}
               {pool !== null && sections.length === 0 && (

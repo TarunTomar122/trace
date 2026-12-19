@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { cache, Suspense } from 'react';
+import Link from 'next/link';
 import FeedApp from '@/components/feed-v2/FeedApp';
 import FeedSkeleton from '@/components/feed-v2/FeedSkeleton';
+import StatusPage from '@/components/StatusPage';
 import { loadFeedViewData, findSharedStory, findStoryInArchive, keepLastGoodPage } from '@/lib/feed-view';
 
 // Cached per story id, built on first visit, so a shared link costs one
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const story = await sharedStory(id).catch(() => null);
   if (!story) {
-    return { title: 'Story not available | Trace' };
+    return { title: 'Story not available | Trace', robots: { index: false, follow: true } };
   }
   const description = story.body ? `${story.body.slice(0, 160)}…` : `Shared from Trace — ${story.source}`;
   return {
@@ -43,26 +45,26 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
+// Shown with a 200 (the old behaviour) when a shared id is in neither today's
+// feed nor the recent archive. No promise about how long links last.
 function MissingStory() {
   return (
-    <main style={{
-      background: '#fff', color: '#0f1419', minHeight: '100vh',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-    }}>
-      <div style={{ maxWidth: 600, margin: '0 auto', padding: '60px 16px' }}>
-        <p style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 12 }}>Trace</p>
-        <p style={{ fontSize: 16, color: '#536471' }}>
-          This story isn&rsquo;t available anymore. Shared stories live for a day.
-        </p>
-        <a href="/feed" style={{
-          display: 'inline-block', marginTop: 20, height: 44, lineHeight: '44px', padding: '0 24px',
-          borderRadius: 9999, background: '#1d9bf0', color: '#fff',
-          fontSize: 15, fontWeight: 700, textDecoration: 'none',
-        }}>
-          Get your daily feed — free
-        </a>
-      </div>
-    </main>
+    <StatusPage
+      note="Story not available"
+      title="This story isn’t here anymore"
+      lede="It has dropped out of the recent feed, or the link is incomplete. Today’s stories are a click away."
+      actions={
+        <>
+          {/* The feed is its own app; like the footer's link, load it as a full page. */}
+          <a href="/feed" className="st-btn st-btn-dark">
+            Open today&rsquo;s feed
+          </a>
+          <Link href="/brief" className="st-btn st-btn-line">
+            Read Trace Daily
+          </Link>
+        </>
+      }
+    />
   );
 }
 

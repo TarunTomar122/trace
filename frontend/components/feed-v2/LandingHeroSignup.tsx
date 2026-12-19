@@ -24,16 +24,24 @@ export type SignupSource = keyof typeof SOURCES;
 /**
  * The site's email form (homepage and the 1440-style pages). `strip` sits in
  * the bar under the header (its fine print is in the bar's copy); `box` closes
- * a page with its own fine print. `source` says which page it is on.
+ * a page with its own fine print. `source` says which page it is on. The
+ * homepage sets its own button and placeholder copy and prints its own fine
+ * print (`showFinePrint={false}`); other pages keep the defaults.
  */
 export default function LandingHeroSignup({
   placement,
   inputId,
   source = 'landing',
+  submitLabel = 'Subscribe',
+  placeholder = 'Your email',
+  showFinePrint = placement === 'box',
 }: {
   placement: 'strip' | 'box';
   inputId?: string;
   source?: SignupSource;
+  submitLabel?: string;
+  placeholder?: string;
+  showFinePrint?: boolean;
 }) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
@@ -43,7 +51,13 @@ export default function LandingHeroSignup({
   // Arrived via another page's Subscribe link (/#subscribe, /brief#subscribe): the browser has
   // scrolled to the form, so put the cursor in it.
   useEffect(() => {
-    if (inputId && window.location.hash === '#subscribe') document.getElementById(inputId)?.focus({ preventScroll: true });
+    if (!inputId) return;
+    const focusEmail = () => {
+      if (window.location.hash === '#subscribe') document.getElementById(inputId)?.focus({ preventScroll: true });
+    };
+    focusEmail();
+    window.addEventListener('hashchange', focusEmail);
+    return () => window.removeEventListener('hashchange', focusEmail);
   }, [inputId]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -85,21 +99,21 @@ export default function LandingHeroSignup({
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Your email"
+          placeholder={placeholder}
           autoComplete="email"
           aria-label="Email address"
           className="hp-input"
         />
         {/* aria-disabled, not disabled: keeps keyboard focus on the button while it sends. */}
         <button type="submit" className="hp-submit" aria-disabled={status === 'loading'}>
-          {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
+          {status === 'loading' ? 'Subscribing…' : submitLabel}
         </button>
       </form>
       {/* Always in the DOM so screen readers announce the result when it lands. */}
       <p className={`hp-msg ${status === 'ok' ? 'is-ok' : 'is-error'}`} role="status">
         {message}
       </p>
-      {placement === 'box' && (
+      {showFinePrint && (
         <p className="hp-fine">
           <CircleCheck size={14} strokeWidth={2.4} aria-hidden="true" />
           <span>100% free · Every morning · Unsubscribe anytime. <a href="/terms">Terms</a> &amp; <a href="/privacy-policy">Privacy</a>.</span>

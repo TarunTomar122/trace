@@ -38,35 +38,45 @@ function useActiveStory(groups: TocGroup[]): number {
   return active;
 }
 
-/** Desktop: the sticky "In this edition" column, highlighting the story in view. */
+/**
+ * Desktop: the "In this edition" column, highlighting the story in view. Titles
+ * show in full, so on tall screens the sticky list can outgrow the window and
+ * scroll on its own (brief-paper-css.ts); it follows the highlighted story so
+ * that story is never hidden below the fold.
+ */
 export default function EditionToc({ groups }: { groups: TocGroup[] }) {
   const active = useActiveStory(groups);
-  const listRef = useRef<HTMLOListElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  // Keep the highlighted item visible when the list itself scrolls (15-story editions).
   useEffect(() => {
-    const list = listRef.current;
-    const current = list?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!list || !current || list.scrollHeight <= list.clientHeight) return;
-    const top = current.offsetTop - list.offsetTop;
-    if (top < list.scrollTop || top + current.offsetHeight > list.scrollTop + list.clientHeight) {
-      list.scrollTop = Math.max(0, top - list.clientHeight / 3);
-    }
+    const nav = navRef.current;
+    if (!nav || nav.scrollHeight <= nav.clientHeight) return;
+    const link = nav.querySelector<HTMLElement>('a[aria-current="true"]');
+    if (!link) return;
+    // Scroll only the list, never the page (scrollIntoView would move both).
+    const box = nav.getBoundingClientRect();
+    const row = link.getBoundingClientRect();
+    if (row.bottom > box.bottom - 8) nav.scrollTop += row.bottom - box.bottom + 24;
+    else if (row.top < box.top + 8) nav.scrollTop -= box.top - row.top + 24;
   }, [active]);
 
   return (
-    <nav className="br-toc" aria-labelledby="toc-title">
-      <p className="br-toc-title" id="toc-title">In this edition</p>
-      <ol className="br-toc-list" ref={listRef}>
+    <nav className="bp-toc" aria-labelledby="toc-title" ref={navRef}>
+      <p className="bp-toc-title" id="toc-title">In this edition</p>
+      <ol>
         {groups.map((group) => (
-          <li key={group.items[0]?.n ?? group.label} className="br-toc-group">
-            <p className="br-toc-label">{group.label}</p>
+          <li key={group.items[0]?.n ?? group.label} className="bp-toc-group">
+            <p className="bp-toc-label">{group.label}</p>
             <ol>
               {group.items.map((item) => (
                 <li key={item.n}>
-                  <a href={`#story-${item.n}`} className="br-toc-link" aria-current={active === item.n ? 'true' : undefined}>
-                    <span className="br-toc-n">{item.n}</span>
-                    <span className="br-toc-t">{item.title}</span>
+                  <a
+                    href={`#story-${item.n}`}
+                    className="bp-toc-link"
+                    aria-current={active === item.n ? 'true' : undefined}
+                  >
+                    <span className="bp-toc-n">{item.n}</span>
+                    <span className="bp-toc-t">{item.title}</span>
                   </a>
                 </li>
               ))}
@@ -78,21 +88,21 @@ export default function EditionToc({ groups }: { groups: TocGroup[] }) {
   );
 }
 
-/** Phones and tablets: the same list as a "Jump to a story" dropdown that closes on pick. */
+/** Phones and tablets: the same list as a "Jump to a story" list that opens in place and closes on pick. */
 export function EditionJump({ groups }: { groups: TocGroup[] }) {
   const ref = useRef<HTMLDetailsElement>(null);
   return (
-    <details className="br-jump" ref={ref}>
+    <details className="bp-jump" ref={ref}>
       <summary>Jump to a story</summary>
       <ol>
         {groups.map((group) => (
           <li key={group.items[0]?.n ?? group.label}>
-            <p className="br-jump-label">{group.label}</p>
+            <p className="bp-jump-label">{group.label}</p>
             <ol>
               {group.items.map((item) => (
                 <li key={item.n}>
                   <a href={`#story-${item.n}`} onClick={() => { if (ref.current) ref.current.open = false; }}>
-                    <span className="br-toc-n">{item.n}</span>
+                    <span className="bp-toc-n">{item.n}</span>
                     <span>{item.title}</span>
                   </a>
                 </li>

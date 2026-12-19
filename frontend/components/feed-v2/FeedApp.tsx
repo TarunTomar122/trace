@@ -1,14 +1,16 @@
 'use client';
 
+import LandingDeliveryTime from '@/components/feed-v2/LandingDeliveryTime';
 import { CONTACT_EMAIL } from '@/lib/site-links';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { emailEnabled, prefsFromProfile, topicLabel } from '@/lib/newsletter-prefs';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasPaidSubscription } from '@/lib/subscription-access';
 import FeedSkeleton from './FeedSkeleton';
-import NewsletterPromptToast from './NewsletterPromptToast';
+import FeedLetter from './FeedLetter';
+import { EditionMasthead, FeedFootLinks } from './FeedEdition';
 import { isNewsletterSubscribed, markNewsletterSubscribed } from '@/lib/newsletter-local';
 import {
   trackCheckoutClicked,
@@ -34,7 +36,6 @@ import {
   trackRetentionExtensionClicked,
   trackRetentionMilestoneShown,
   trackRetentionThreadFollowed,
-  trackNewsletterPrompt,
 } from '@/lib/posthog';
 import { bodyParagraphs } from '@/lib/body-text';
 import { agoLabel } from '@/lib/time-ago';
@@ -70,18 +71,18 @@ import {
   StreakPill,
   ThreadFollowButton,
   WeeklyWrapPanel,
-  retentionCss,
   shouldShowExtensionCta,
   useCaughtUpShare,
 } from './retention/RetentionPanels';
 import {
-  Bookmark, Share, ArrowLeft, ArrowUpRight, User, Check, X, Clock,
-  Home, Sparkles, TrendingUp, Rocket, Bot, Cpu, PenTool, MessageCircle, Mail,
+  Bookmark, Share, ArrowLeft, User, Check, X, Clock, CalendarDays,
+  Home, Sparkles, Flame, TrendingUp, Rocket, Bot, Cpu, PenTool, MessageCircle, Mail,
   type LucideIcon,
 } from 'lucide-react';
 import { BriefArt } from '@/components/feed-v2/home-art';
 import { recordSponsorClick, sponsorBlurb, sponsorHref, SPONSOR_SLOTS } from '@/lib/sponsor-link';
 import { useSponsorView } from '@/lib/use-sponsor-view';
+import { FEED_READER_CSS } from './feed-reader-css';
 
 export interface CoverageLink {
   title: string;
@@ -207,7 +208,7 @@ function readStoredSort(): null | 'for_you' | 'recent' {
     if (typeof window === 'undefined') return null;
     const value = window.localStorage.getItem(SORT_STORAGE_KEY);
     if (value === 'recent') return 'recent';
-    // 'top' is the pre-personalization value; treat it as For you.
+    // 'top' is the pre-personalization value; treat it as Popular.
     if (value === 'top' || value === 'for_you') return 'for_you';
     return null;
   } catch {
@@ -355,51 +356,6 @@ export default function FeedApp({
   const [bookmarks, setBookmarks] = useState<StoredBookmark[]>([]);
   const [bookmarkQuery, setBookmarkQuery] = useState('');
   const [readIds, setReadIds] = useState<Set<string>>(() => readStoredReads(null));
-  // Signed-out readers get one gentle email ask per fortnight: 30 seconds in, or
-  // sooner once they come back to the list from a story or scroll past the first
-  // few (never on top of a story they've just opened); never once subscribed.
-  const [nlPrompt, setNlPrompt] = useState(false);
-  const [nlEngaged, setNlEngaged] = useState(false);
-  const nlPromptArmed = useRef(false);
-  useEffect(() => {
-    if (user || authLoading || nlPrompt || nlPromptArmed.current) return;
-    try {
-      if (isNewsletterSubscribed()) return;
-      const seen = Number(window.localStorage.getItem('trace_nl_prompt_at') || 0);
-      if (Date.now() - seen < 14 * 24 * 60 * 60 * 1000) return;
-    } catch {
-      return;
-    }
-    nlPromptArmed.current = true;
-    const timer = window.setTimeout(() => {
-      // They may have signed up some other way while we waited.
-      if (isNewsletterSubscribed()) return;
-      // Stamp it as seen when it appears: the card doesn't block anything, so most readers
-      // simply ignore it, and it must not come back on every visit.
-      try {
-        window.localStorage.setItem('trace_nl_prompt_at', String(Date.now()));
-      } catch {
-        /* private mode: the card simply reappears next visit */
-      }
-      trackNewsletterPrompt('shown');
-      setNlPrompt(true);
-    }, nlEngaged ? 1500 : 30_000);
-    return () => {
-      window.clearTimeout(timer);
-      nlPromptArmed.current = false;
-    };
-  }, [user, authLoading, nlPrompt, nlEngaged]);
-
-  function dismissNewsletterPrompt(reason: 'dismissed' | 'subscribed') {
-    try {
-      window.localStorage.setItem('trace_nl_prompt_at', String(Date.now()));
-    } catch {
-      /* private mode: the card simply reappears next visit */
-    }
-    if (reason === 'dismissed') trackNewsletterPrompt('dismissed');
-    nlPromptArmed.current = true;
-    setNlPrompt(false);
-  }
   const [toast, setToast] = useState<string | null>(null);
   const [burstId, setBurstId] = useState<string | null>(null);
   const [campaignWelcome, setCampaignWelcome] = useState<{ source: string; campaign: string; subscribed: boolean } | null>(null);
@@ -418,18 +374,6 @@ export default function FeedApp({
   const mainRef = useRef<HTMLElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const savedScroll = useRef(0);
-
-  // The email ask comes sooner once the third story has scrolled out of view.
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main || user || authLoading || nlEngaged) return;
-    const onScroll = () => {
-      const third = main.querySelectorAll('.ret-sotd, .post')[2];
-      if (third && third.getBoundingClientRect().bottom < main.getBoundingClientRect().top) setNlEngaged(true);
-    };
-    main.addEventListener('scroll', onScroll, { passive: true });
-    return () => main.removeEventListener('scroll', onScroll);
-  }, [user, authLoading, nlEngaged]);
 
   // tools carousel: map vertical wheel to horizontal + drag-to-scroll
   // (touch swipe works natively; this covers mouse/trackpad).
@@ -704,7 +648,7 @@ export default function FeedApp({
       if (sessionStorage.getItem('trace_campaign_welcome_dismissed') === '1') return;
       const q = new URLSearchParams(window.location.search);
       const source = q.get('utm_source');
-      if (!source) return;
+      if (!source || source === 'site') return;
       setCampaignWelcome({ source, campaign: q.get('utm_campaign') || '', subscribed: isNewsletterSubscribed() });
     } catch { /* private mode etc. */ }
   }, []);
@@ -768,19 +712,23 @@ export default function FeedApp({
     }
   }, [storyParam, pulseParam, tab]);
 
+  // Escape closes an open dialog first, else the story. An Effect Event: it always sees the
+  // current dialogs and URL, while the listener is added once.
+  const onEscape = useEffectEvent(() => {
+    if (promoOpen || celebrate) {
+      setPromoOpen(false);
+      setCelebrate(null);
+      return;
+    }
+    if (storyParam || pulseParam) goBack();
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (promoOpen || celebrate) {
-        setPromoOpen(false);
-        setCelebrate(null);
-        return;
-      }
-      goBack();
+      if (e.key === 'Escape') onEscape();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [promoOpen, celebrate]);
+  }, []);
 
   const [signingIn, setSigningIn] = useState(false);
 
@@ -822,11 +770,24 @@ export default function FeedApp({
   }
 
   function base(): string {
-    return pathname || '/feed';
+    // A shared story has its own route. Once the reader leaves it, refresh
+    // must reopen the selected lane or story, not the original shared id.
+    return pathname?.startsWith('/story/') ? '/feed' : pathname || '/feed';
+  }
+  function navigateReader(url: string, replace = true) {
+    // Only leave a shared story route through Next so its page title and
+    // route state are replaced too. Within /feed all the data is local.
+    if (pathname?.startsWith('/story/')) {
+      router.replace(url);
+    } else if (replace) {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.history.pushState(null, '', url);
+    }
   }
   // Feed URL that keeps the reader's lane (?tab=, or the older ?q= alias), so
-  // opening a story and coming back never drops it. Read from the URL rather
-  // than `tab`: the Escape handler calls goBack() from a mount-time closure.
+  // opening a story and coming back never drops it. Read from the URL, which
+  // go() keeps in step with the lane.
   function feedUrl(open: { story?: string; pulse?: string } = {}): string {
     const cur = new URLSearchParams(window.location.search);
     const q = new URLSearchParams();
@@ -850,8 +811,7 @@ export default function FeedApp({
     });
     // Story to story replaces the entry, so the browser's Back still lands on the feed.
     const url = feedUrl({ story: s.id });
-    if (opts.fromDetail) window.history.replaceState(null, '', url);
-    else window.history.pushState(null, '', url);
+    navigateReader(url, !!opts.fromDetail);
     trackFeedItemClicked(s.id, 'story', s.source || '');
     trackSummaryOpened(s.id, false, {
       surface: 'feed_v2', item_type: 'story', source: s.source,
@@ -862,7 +822,7 @@ export default function FeedApp({
   function openPulseItem(t: PulseItem) {
     if (mainRef.current) savedScroll.current = mainRef.current.scrollTop;
     setView({ story: null, pulse: t.id });
-    window.history.pushState(null, '', feedUrl({ pulse: t.id }));
+    navigateReader(feedUrl({ pulse: t.id }), false);
     trackFeedItemClicked(t.id, 'pulse', t.source || '');
     trackSummaryOpened(t.id, false, {
       surface: 'feed_v2', item_type: 'pulse', source: t.source,
@@ -870,8 +830,7 @@ export default function FeedApp({
   }
   function goBack() {
     setView({ story: null, pulse: null });
-    setNlEngaged(true); // back on the list after a story: a good moment for the email ask
-    window.history.replaceState(null, '', feedUrl());
+    navigateReader(feedUrl());
   }
   function go(t: string) {
     if (t !== tab) {
@@ -894,14 +853,14 @@ export default function FeedApp({
     if (t === 'all') q.delete('tab');
     else q.set('tab', t);
     const qs = q.toString();
-    window.history.replaceState(null, '', qs ? `${base()}?${qs}` : base());
+    navigateReader(qs ? `${base()}?${qs}` : base());
   }
 
   function share(id: string, kind: 'story' | 'pulse' = 'story') {
     trackShareInitiated(id, { surface: 'feed_v2' });
     const url = kind === 'pulse'
       ? `${window.location.origin}/feed?pulse=${encodeURIComponent(id)}`
-      : `${window.location.origin}/story/${id}`;
+      : `${window.location.origin}/story/${encodeURIComponent(id)}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(
         () => showToast(kind === 'pulse' ? 'Link copied' : 'Link copied — anyone can open this story'),
@@ -932,7 +891,7 @@ export default function FeedApp({
       if (added.length) parts.push(`+${added.length} interest${added.length > 1 ? 's' : ''}`);
       if (removed.length) parts.push(`−${removed.length} interest${removed.length > 1 ? 's' : ''}`);
       showToast(parts.length ? `Saved — ${parts.join(', ')} · feed re-ranked` : 'Profile saved — feed re-ranked');
-      setProfileNotice('Saved. Your For You feed is re-ordered around these — check Home.');
+      setProfileNotice('Saved. Popular on Home is now ordered around these.');
     } catch {
       setProfileNotice(null);
       showToast('Could not save profile — try again');
@@ -1181,7 +1140,8 @@ export default function FeedApp({
       observer?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [sortMode, tab, mounted]);
+    // The header remounts when a story closes (a deep link opens without it), so measure again then.
+  }, [sortMode, tab, mounted, storyParam, pulseParam]);
 
   // `?story=` accepts a story id or an article URL. Emails link by URL
   // because topic ids are recomputed on every trending rebuild.
@@ -1234,11 +1194,14 @@ export default function FeedApp({
     && tab !== 'bookmarks' && tab !== 'profile'
     && tab !== 'conversations' && tab !== 'reading';
   const featuredPool = rankedForTab;
-  const featuredStory = !canFeature
-    ? null
-    : sortMode === 'recent'
-      ? pickLatestStory(featuredPool)
-      : pickStoryOfDay(featuredPool);
+  // The lane's lead whether or not a story is open, so the rail's list stays put under a story.
+  const leadStory = sortMode === 'recent'
+    ? pickLatestStory(featuredPool)
+    : pickStoryOfDay(featuredPool);
+  const featuredStory = canFeature ? leadStory : null;
+  const leadKicker = sortMode === 'recent'
+    ? (tab === 'all' ? 'Latest' : `Latest in ${CAT_LABELS[tab] || tab}`)
+    : (tab === 'all' ? 'Story of the day' : `Top in ${CAT_LABELS[tab] || tab}`);
   // The day's lead carries its threads: stories the editor marked as direct reactions to
   // its event (a market's, a company's) sit under it instead of scattered down the list.
   const featuredRelated = featuredStory?.event && tab === 'all' && sortMode !== 'recent'
@@ -1371,8 +1334,8 @@ export default function FeedApp({
   }
 
   return (
-    <div className={`${nlPrompt && !user ? 'xw nl-open' : 'xw'} ${HOME_FONT_VARS}`} data-feed-ui="editorial">
-      <style>{css}</style>
+    <div className={`xw ${HOME_FONT_VARS}`} data-feed-ui="editorial">
+      <style>{FEED_READER_CSS}</style>
 
       {/* mobile bottom nav */}
       <aside className="side">
@@ -1388,11 +1351,11 @@ export default function FeedApp({
               <img src="/trace.webp" alt="" className="brand-logo" />
             </button>
           ) : (
-            <a className="brand" href="/" aria-label="Trace home">
+            <Link className="brand" href="/" aria-label="Trace home">
               <span className="wordmark">Trace</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/trace.webp" alt="" className="brand-logo" />
-            </a>
+            </Link>
           )}
           {(streak?.current_streak ?? 0) > 0 ? (
             <div className="ret-streak-slot">
@@ -1423,6 +1386,10 @@ export default function FeedApp({
             <NavItem icon={MessageCircle} label={feedTabLabel('conversations')} active={tab === 'conversations' || tab === 'reading'} onClick={() => go('conversations')} />
             <div className="nav-div" />
             <NavItem icon={Bookmark} label="Bookmarks" active={tab === 'bookmarks'} onClick={() => go('bookmarks')} />
+            {/* Past editions of Trace Daily, one page per day. */}
+            <Link className="nav-item" href="/brief">
+              <span className="nav-with-ic"><CalendarDays size={22} /> Archive</span>
+            </Link>
           </nav>
           <div className="side-spacer" />
           <div className="account">
@@ -1444,7 +1411,7 @@ export default function FeedApp({
               </button>
             )}
           </div>
-          <p className="side-foot">{allStories.length} stories · ranked</p>
+          <FeedFootLinks />
         </div>
       </aside>
 
@@ -1608,21 +1575,22 @@ export default function FeedApp({
               <h1 className="head-title">{feedTabLabel('conversations')}</h1>
               <span className="head-meta">{pulse.discussions.length}</span>
             </header>
-            {/* Phones: the sponsored tool alone, full width, in place of the tools carousel. */}
-            {homeSponsors.length > 0 && (
-              <div className="tools-carousel-wrap tools-sponsor-wrap">
-                {homeSponsors.map((sponsor, sponsorIndex) => (
-                  <SponsoredToolLink
-                    key={sponsor.id}
-                    sponsor={sponsor}
-                    placement="pulse_mobile"
-                    position={sponsorIndex + 1}
-                    feedDate={feedDate}
-                    variant="mobile"
-                  />
-                ))}
-              </div>
-            )}
+            {/* Phones and tablets: the sponsored tools full width, and the open slot while one is free. */}
+            <div className="tools-carousel-wrap tools-sponsor-wrap">
+              {homeSponsors.map((sponsor, sponsorIndex) => (
+                <SponsoredToolLink
+                  key={sponsor.id}
+                  sponsor={sponsor}
+                  placement="pulse_mobile"
+                  position={sponsorIndex + 1}
+                  feedDate={feedDate}
+                  variant="mobile"
+                />
+              ))}
+              {homeSponsors.length < SPONSOR_SLOTS && (
+                <PromoSlot monthlyReach={monthlyReach} placement="pulse_mobile" compact onOpen={() => setPromoOpen(true)} />
+              )}
+            </div>
             <PulseFeed
               items={pulse.discussions}
               title={feedTabLabel('conversations')}
@@ -1633,21 +1601,46 @@ export default function FeedApp({
           </>
         ) : (
           <>
+            <div className="mobile-brand">
+              {user ? (
+                <button
+                  type="button"
+                  className="brand-mark"
+                  onClick={() => { go('all'); mainRef.current?.scrollTo({ top: 0 }); }}
+                  aria-label="Back to top of feed"
+                >
+                  <span className="wordmark">Trace</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/trace.webp" alt="" className="brand-logo" />
+                </button>
+              ) : (
+                <Link className="brand-mark" href="/" aria-label="Trace home">
+                  <span className="wordmark">Trace</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/trace.webp" alt="" className="brand-logo" />
+                </Link>
+              )}
+              <Link className="mobile-archive" href="/brief"><CalendarDays size={16} aria-hidden="true" />Archive</Link>
+            </div>
+            <EditionMasthead title={tab === 'all' ? 'Today in tech' : CAT_LABELS[tab] || tab} feedDate={feedDate} />
             <div className="cat-strip" role="group" aria-label="Topics">
               <div className="cat-strip-track">
-                <button className={`cat-chip${tab === 'all' ? ' on' : ''}`} onClick={() => go('all')}>All</button>
+                <button className={`cat-chip${tab === 'all' ? ' on' : ''}`} onClick={() => go('all')} aria-pressed={tab === 'all'}>All</button>
                 {[...myCats, ...otherCats].map((c) => (
-                  <button key={c} className={`cat-chip${tab === c ? ' on' : ''}`} onClick={() => go(c)}>
+                  <button key={c} className={`cat-chip${tab === c ? ' on' : ''}`} onClick={() => go(c)} aria-pressed={tab === c}>
                     {CAT_LABELS[c] || c}
                   </button>
                 ))}
               </div>
             </div>
-            <header className="head">
-              <h1 className="head-title">{tab === 'all' ? 'Home' : CAT_LABELS[tab] || tab}</h1>
-              <span className="head-meta">{visible.length}</span>
+            <header className="head ed-sort">
+              {featuredStory ? (
+                <div className="ret-sotd-kicker">
+                  <span aria-hidden="true">★</span>
+                  <span className="ret-sotd-kicker-label">{leadKicker}</span>
+                </div>
+              ) : null}
               <StreakPill streak={streak?.current_streak || 0} />
-              <span className="post-spacer" />
               <div className="sort-seg" role="group" aria-label="Sort stories" ref={sortSegRef}>
                 {sortPill && (
                   <span
@@ -1661,7 +1654,7 @@ export default function FeedApp({
                   onClick={() => setSort('for_you')}
                   aria-pressed={sortMode === 'for_you'}
                 >
-                  <Sparkles size={14} /> {user ? 'For you' : 'Top'}
+                  <Flame size={14} /> Popular
                 </button>
                 <button
                   className={`sort-opt${sortMode === 'recent' ? ' on' : ''}`}
@@ -1677,16 +1670,17 @@ export default function FeedApp({
                 story={featuredStory}
                 related={featuredRelated}
                 onOpenRelated={openStory}
-                kicker={
-                  sortMode === 'recent'
-                    ? (tab === 'all' ? 'Latest' : `Latest in ${CAT_LABELS[tab] || tab}`)
-                    : (tab === 'all' ? 'Story of the day' : `Top in ${CAT_LABELS[tab] || tab}`)
-                }
+                kicker={leadKicker}
                 onOpen={() => openStory(featuredStory)}
                 following={featuredStory.threadId ? followedThreads.has(featuredStory.threadId) : false}
                 onToggleFollow={featuredStory.threadId ? () => toggleThreadFollow(featuredStory) : undefined}
               />
             )}
+            {/* Phones and tablets: the email under the lead (the rail has it on wide screens). */}
+            {/* Guests only, and not until auth has settled, so signed-in readers never see it flash. */}
+            {tab === 'all' && featuredStory && !authLoading && !user ? (
+              <FeedLetter placement="feed_inline" />
+            ) : null}
             {categoryLeads.map((story) => (
               <StoryOfDayCard
                 key={`lead-${story.id}`}
@@ -1922,6 +1916,12 @@ export default function FeedApp({
                     : `That’s every ${CAT_LABELS[tab] || tab} story in the archive.`}
                 </p>
               )}
+              <div className="mobile-info">
+                {!feedError && tab === 'all' && visible.length > 0 && !homeSponsors.length && (
+                  <PromoSlot monthlyReach={monthlyReach} placement="home_feed_end" compact onOpen={() => setPromoOpen(true)} />
+                )}
+                <FeedFootLinks />
+              </div>
               {olderError && (
                 <p className="older-error">Couldn&rsquo;t load older stories. Try again.</p>
               )}
@@ -1929,7 +1929,6 @@ export default function FeedApp({
               {caughtUp && (
                 <CaughtUpLaunchpad
                   streak={streak?.current_streak || 0}
-                  storiesRead={readIds.size}
                   dailyOn={dailyOn}
                   dailyBusy={dailyBusy}
                   onToggleDaily={() => toggleDailyEmails('feed')}
@@ -1967,79 +1966,87 @@ export default function FeedApp({
         <MilestoneModal days={milestoneDays} onClose={() => setMilestoneDays(null)} />
       )}
 
-      {/* right rail: tools */}
+      {/* right rail: Trace Daily (guests), sponsors, Tools */}
       <aside className="right">
-        <div className="rail">
-          <div className="rail-head">
-            <h2 className="rail-title">Tools</h2>
-            {/* One label for the paid rows; StocksBrew carries its own "maker" label. */}
-            {homeSponsors.length > 0 && <span className="sponsor-label rail-sponsored">Sponsored</span>}
-          </div>
-          <div className="rail-items">
-            {homeSponsors.map((sponsor, sponsorIndex) => (
-              <SponsoredToolLink
-                key={sponsor.id}
-                sponsor={sponsor}
-                placement="desktop_tools"
-                position={sponsorIndex + 1}
-                feedDate={feedDate}
-                variant="tools"
-                showLabel={false}
-              />
-            ))}
-            {/* The maker's own product: not a sponsor, takes no paid slot. */}
-            <a
-              className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
-              href="https://stocksbrew.online/?utm_source=trace&utm_medium=feed_tools_rail"
-              target="_blank"
-              rel="noopener"
-              aria-label="StocksBrew, from the maker of Trace. Visit website"
-              onClick={() => trackFeedItemClicked('stocksbrew', 'house', 'StocksBrew')}
-            >
-              <span className="sponsor-label">From the maker of Trace</span>
-              <span className="sponsored-tool-heading">
-                <RailLogo item={{ url: 'https://stocksbrew.online', source: '' } as PulseItem} />
-                <span className="sponsor-title">StocksBrew</span>
-              </span>
-              <span className="sponsor-desc">Look up any US stock: financials, valuation, earnings, analyst targets and news. Follow up to five stocks free.</span>
-              <span className="sponsor-visit">Visit website <ArrowUpRight size={13} aria-hidden="true" /></span>
-            </a>
-            <a
-              className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
-              href="https://promptcut.pro/?utm_source=trace&utm_medium=feed_tools_rail"
-              target="_blank"
-              rel="noopener"
-              aria-label="Promptcut, from the maker of Trace. Visit website"
-              onClick={() => trackFeedItemClicked('promptcut', 'house', 'Promptcut')}
-            >
-              <span className="sponsor-label">From the maker of Trace</span>
-              <span className="sponsored-tool-heading">
-                {/* Its own icon: Google's favicon service doesn't know the new domain yet. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="rail-logo" src="https://promptcut.pro/assets/site/favicon-32.png" alt="" loading="lazy" />
-                <span className="sponsor-title">Promptcut</span>
-              </span>
-              <span className="sponsor-desc">A Mac app that edits your videos using AI. It cuts pauses and retakes and adds captions, B-roll and music.</span>
-              <span className="sponsor-visit">Visit website <ArrowUpRight size={13} aria-hidden="true" /></span>
-            </a>
-          </div>
-          {homeSponsors.length < SPONSOR_SLOTS && (
-            <PromoSlot
-              monthlyReach={monthlyReach}
-              placement="tools_rail"
-              compact={homeSponsors.length > 0}
-              onOpen={() => setPromoOpen(true)}
-            />
+        {!authLoading && !user ? <FeedLetter placement="feed_rail" /> : null}
+        <section className="partners" aria-label="Sponsors">
+          {homeSponsors.length > 0 ? (
+            <>
+              <div className="partner-head">
+                <span className="sponsor-label">Sponsored</span>
+              </div>
+              <div className="rail-items">
+                {homeSponsors.map((sponsor, sponsorIndex) => (
+                  <SponsoredToolLink
+                    key={sponsor.id}
+                    sponsor={sponsor}
+                    placement="desktop_tools"
+                    position={sponsorIndex + 1}
+                    feedDate={feedDate}
+                    variant="tools"
+                    showLabel={false}
+                  />
+                ))}
+                {/* A free slot gets its own row under the paid ones, not a price tag in the header. */}
+                {homeSponsors.length < SPONSOR_SLOTS && (
+                  <PromoSlot monthlyReach={monthlyReach} placement="tools_rail" compact onOpen={() => setPromoOpen(true)} />
+                )}
+              </div>
+            </>
+          ) : (
+            // No sponsor this month: the open slot stands in, so the rail never shows an empty label.
+            <PromoSlot monthlyReach={monthlyReach} placement="tools_rail" compact={false} onOpen={() => setPromoOpen(true)} />
           )}
-        </div>
+        </section>
+        <details className="utility" open>
+          <summary>Tools from Trace</summary>
+          <div className="rail">
+            <div className="rail-items">
+              {/* The maker's own products: not sponsors, take no paid slot. One label covers both. */}
+              <p className="rail-group">From the maker of Trace</p>
+              <a
+                className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
+                href="https://stocksbrew.online/?utm_source=trace&utm_medium=feed_tools_rail"
+                target="_blank"
+                rel="noopener"
+                aria-label="StocksBrew, from the maker of Trace. Visit website"
+                onClick={() => trackFeedItemClicked('stocksbrew', 'house', 'StocksBrew')}
+              >
+                <span className="sponsored-tool-heading">
+                  <RailLogo item={{ url: 'https://stocksbrew.online', source: '' } as PulseItem} />
+                  <span className="sponsor-title">StocksBrew</span>
+                </span>
+                <span className="sponsor-desc">Look up any US stock: financials, valuation, earnings, analyst targets and news. Follow up to five stocks free.</span>
+                <span className="sponsor-visit">stocksbrew.online</span>
+              </a>
+              <a
+                className="sponsored-tool-row sponsored-tool-row--tools house-tool-row"
+                href="https://promptcut.pro/?utm_source=trace&utm_medium=feed_tools_rail"
+                target="_blank"
+                rel="noopener"
+                aria-label="Promptcut, from the maker of Trace. Visit website"
+                onClick={() => trackFeedItemClicked('promptcut', 'house', 'Promptcut')}
+              >
+                <span className="sponsored-tool-heading">
+                  {/* Its own icon: Google's favicon service doesn't know the new domain yet. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="rail-logo" src="https://promptcut.pro/assets/site/favicon-32.png" alt="" loading="lazy" />
+                  <span className="sponsor-title">Promptcut</span>
+                </span>
+                <span className="sponsor-desc">A Mac app that edits your videos using AI. It cuts pauses and retakes and adds captions, B-roll and music.</span>
+                <span className="sponsor-visit">promptcut.pro</span>
+              </a>
+            </div>
+          </div>
+        </details>
       </aside>
 
       {/* mobile bottom nav */}
       <nav className="bottom-nav">
-        <button className={`bn-item${tab === 'all' ? ' on' : ''}`} onClick={() => go('all')}><Home size={24} /><span>Home</span></button>
-        <button className={`bn-item${tab === 'conversations' || tab === 'reading' ? ' on' : ''}`} onClick={() => go('conversations')}><MessageCircle size={24} /><span>{feedTabLabel('conversations')}</span></button>
-        <button className={`bn-item${tab === 'bookmarks' ? ' on' : ''}`} onClick={() => go('bookmarks')}><Bookmark size={24} /><span>Saved</span></button>
-        <button className={`bn-item${isProfile ? ' on' : ''}`} onClick={() => go('profile')}><User size={24} /><span>Profile</span></button>
+        <button className={`bn-item${tab === 'all' ? ' on' : ''}`} aria-current={tab === 'all' ? 'page' : undefined} onClick={() => go('all')}><Home size={24} /><span>Home</span></button>
+        <button className={`bn-item${tab === 'conversations' || tab === 'reading' ? ' on' : ''}`} aria-current={tab === 'conversations' || tab === 'reading' ? 'page' : undefined} onClick={() => go('conversations')}><MessageCircle size={24} /><span>{feedTabLabel('conversations')}</span></button>
+        <button className={`bn-item${tab === 'bookmarks' ? ' on' : ''}`} aria-current={tab === 'bookmarks' ? 'page' : undefined} onClick={() => go('bookmarks')}><Bookmark size={24} /><span>Saved</span></button>
+        <button className={`bn-item${isProfile ? ' on' : ''}`} aria-current={isProfile ? 'page' : undefined} onClick={() => go('profile')}><User size={24} /><span>Profile</span></button>
       </nav>
 
       {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
@@ -2053,7 +2060,6 @@ export default function FeedApp({
       )}
       {celebrate && <WelcomeModal kind={celebrate} onClose={() => setCelebrate(null)} />}
 
-      {nlPrompt && !user && <NewsletterPromptToast onClose={dismissNewsletterPrompt} />}
     </div>
   );
 }
@@ -2065,7 +2071,7 @@ function WelcomeModal({ onClose }: { kind: 'promo'; onClose: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   const perks = [
-    'A sponsored spot in Tools on desktop, at the top of Top articles on phones, at the end of Home and on the Trace Daily pages, for 30 days',
+    '30 days on the homepage, in the feed, in Trace Daily and on the Trace new tab',
     'Clicks tagged utm_source=trace for your analytics, plus a private stats page with our own count (link coming by email)',
     `Support anytime: ${CONTACT_EMAIL}`,
   ];
@@ -2144,7 +2150,7 @@ function PromoteModal({ onClose, onSignIn, signedIn, getToken }: {
           <h2 className="promo-title">Promote your tool</h2>
           <button className="promo-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
-        <p className="promo-price">$19/month · live in Tools and the daily email within minutes of payment</p>
+        <p className="promo-price">$19/month · Featured on the homepage, in the feed, in Trace Daily and on the Trace new tab</p>
         <label className="promo-label">Tool link
           <input className="promo-input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://yourtool.com" inputMode="url" />
         </label>
@@ -2176,7 +2182,7 @@ function PromoteModal({ onClose, onSignIn, signedIn, getToken }: {
 
 function NavItem({ icon: Icon, label, active, onClick }: { icon: LucideIcon; label: string; active: boolean; onClick: () => void }) {
   return (
-    <button className={`nav-item${active ? ' active' : ''}`} onClick={onClick}>
+    <button className={`nav-item${active ? ' active' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>
       <span className="nav-with-ic"><Icon size={22} /> {label}</span>
     </button>
   );
@@ -2252,7 +2258,7 @@ function SponsoredToolLink({
         <span className="sponsor-title" title={sponsor.title} style={{ display: 'block', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sponsor.title}</span>
       </span>
       {sponsor.sub ? <span className="sponsor-desc">{sponsorBlurb(sponsor.sub)}</span> : null}
-      <span className="sponsor-visit">Visit website <ArrowUpRight size={13} aria-hidden="true" /></span>
+      <span className="sponsor-visit">Visit website</span>
     </a>
   );
 }
@@ -2277,7 +2283,11 @@ function PromoSlot({ monthlyReach, placement, compact, onOpen }: { monthlyReach:
           onOpen();
         }}
       >
-        Your tool here · $19/mo <ArrowUpRight size={13} aria-hidden="true" />
+        <span className="promo-row-title">Your tool here</span>
+        <span className="promo-row-sub">
+          {reach ? `In front of ${reach} tech readers a month.` : 'In front of Trace’s tech readers every month.'}
+        </span>
+        <span className="promo-row-cta">Feature it for $19/mo</span>
       </button>
     );
   }
@@ -2376,7 +2386,7 @@ function StoryCard({ story, onClick, marked, onToggleMark, onShare, displayRank,
               <span className="post-group">
                 · Ongoing story
                 {onToggleThreadFollow ? (
-                  <ThreadFollowButton threadId={story.threadId} following={threadFollowing} onToggle={onToggleThreadFollow} />
+                  <ThreadFollowButton following={threadFollowing} onToggle={onToggleThreadFollow} />
                 ) : null}
               </span>
             )}
@@ -2586,7 +2596,7 @@ function PulseDetail({ item, onBack, onShare, marked, toggleMark }: { item: Puls
         <div className="detail-actions">
           <Actions id={item.id} size={20} marked={marked} onToggleMark={toggleMark} onShare={onShare} shareKind="pulse" />
         </div>
-        <a className="detail-link" href={item.url} target="_blank" rel="noreferrer" onClick={() => trackFeedItemClicked(item.id, 'pulse', item.source || '')}>Open at {item.source} ›</a>
+        <a className="detail-link" href={item.url} target="_blank" rel="noreferrer" onClick={() => trackFeedItemClicked(item.id, 'pulse', item.source || '')}>Read at {item.source || domainOf(item.url) || 'the source'}</a>
       </div>
     </>
   );
@@ -2819,7 +2829,7 @@ function ProfileView({ profile, setProfile, storyCount, dirty, saving, onSave, c
 
         <section className="p-group">
           <h2 className="p-group-title">Interests</h2>
-          <p className="p-group-sub">These order your For You feed, and your daily email until you give it its own topics below. No hidden filtering.</p>
+          <p className="p-group-sub">These set the order of Popular on Home, and your daily email until you give it its own topics below. No hidden filtering.</p>
           <div className="p-checks">
             {ALL_INTERESTS.map((t) => {
               const on = profile.interests.includes(t);
@@ -2840,7 +2850,7 @@ function ProfileView({ profile, setProfile, storyCount, dirty, saving, onSave, c
             <div className="p-row">
               <div className="p-row-main">
                 <span className="p-row-title">Daily email brief</span>
-                <span className="p-row-sub">One email around 8:30am UK time. Turn it off anytime.</span>
+                <span className="p-row-sub">One email around <LandingDeliveryTime />. Turn it off anytime.</span>
               </div>
               <button
                 type="button"
@@ -2909,847 +2919,3 @@ function ProfileView({ profile, setProfile, storyCount, dirty, saving, onSave, c
     </>
   );
 }
-
-const css = `
-.xw {
-  --bg: #ffffff;
-  --ink: #0a0a0a;
-  --text: #0a0a0a;
-  --text-2: #323232;
-  --text-3: #767676;
-  --line: #e5e5e5;
-  --hover: #f7f7f8;
-  --blue: #1634cc;
-  --blue-hover: #102798;
-  --lav: #edeffd;
-  --green: #00ba7c;
-  --pink: #cd149d;
-  --highlight: #ffef5f;
-  --serif: var(--font-hp-serif), "Times New Roman", serif;
-  --t-quick: 150ms;
-  --t-fast: 250ms;
-  --t-slow: 400ms;
-  --t-very-slow: 500ms;
-  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
-  --blur-small: 2px;
-  background: var(--bg);
-  color: var(--text);
-  height: 100vh; overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-  font-size: 15px; line-height: 20px;
-  display: flex; justify-content: center;
-}
-
-/* mobile bottom nav */
-.xw .bottom-nav { display: none; }
-.xw .cat-strip { display: none; }
-@media (max-width: 1100px) {
-  .xw .bottom-nav {
-    display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
-    min-height: 52px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
-    border-top: 1px solid var(--line);
-    justify-content: space-around; align-items: center;
-    padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
-  }
-  .xw .bn-item {
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    border: none; background: transparent; cursor: pointer;
-    color: var(--text-3); font-size: 10px; font-weight: 600; padding: 4px 12px;
-  }
-  .xw .bn-item.on { color: var(--text); }
-  .xw .feed { padding-bottom: 104px; }
-  .xw .cat-strip {
-    display: block;
-    position: sticky; top: 0; z-index: 40;
-    border-bottom: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  .xw .cat-strip-track {
-    display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
-    scrollbar-width: none;
-  }
-  .xw .cat-strip-track::-webkit-scrollbar { display: none; }
-  .xw .cat-chip {
-    white-space: nowrap; padding: 8px 14px; border-radius: 4px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--text);
-    font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer;
-  }
-  .xw .cat-chip.on { background: var(--lav); border-color: var(--lav); color: var(--blue); font-weight: 700; }
-}
-@media (max-width: 687px) {
-  .xw .main { width: 100%; max-width: 100%; border-left: none; border-right: none; }
-  .xw .post { padding: 16px 14px 10px; }
-  .xw .post-title { font-size: 22px; }
-  .xw .post-thumb { width: 104px; height: 104px; flex-basis: 104px; border-radius: 8px; }
-  .xw .post-dek { font-size: 14px; -webkit-line-clamp: 2; }
-  .xw .headline-title { font-size: 22px; }
-  .xw .headline { margin: 8px 8px 14px; }
-  .xw .feed { padding-bottom: 104px; }
-  .xw .detail { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
-  .xw .head { padding: 0 14px; }
-  .xw .detail-body { margin: 10px 14px 4px; }
-  .xw .detail-title { margin: 8px 14px 4px; font-size: 27px; }
-  .xw .detail-img { width: calc(100% - 28px); margin: 10px 14px 4px; }
-  .xw .detail-actions { padding: 2px 14px; }
-  .xw .detail-link { margin: 14px; }
-  .xw .detail-byline { padding: 14px 14px 0; }
-  .xw .detail-img-below { margin: 14px 14px 8px; width: calc(100% - 28px); }
-}
-
-/* left sidebar */
-.xw aside.side { width: 275px; flex-shrink: 0; height: 100vh; }
-@media (max-width: 1100px) { .xw aside.side { display: none; } }
-.xw .side-inner {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  scrollbar-width: none; padding: 8px; display: flex; flex-direction: column;
-}
-.xw .side-inner::-webkit-scrollbar { display: none; }
-.xw .brand { display: flex; align-items: center; gap: 10px; padding: 10px 12px 14px; color: inherit; text-decoration: none; }
-.xw button.brand { width: 100%; background: transparent; border: none; cursor: pointer; font: inherit; text-align: left; border-radius: 6px; }
-.xw button.brand:hover { background: var(--hover); }
-.xw .brand-logo { height: 30px; width: auto; }
-.xw .wordmark { font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.005em; }
-.xw .nav { display: flex; flex-direction: column; gap: 2px; }
-.xw .nav-item {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 18px; border-radius: 6px; border: none; background: transparent;
-  font-size: 19px; font-weight: 400; color: var(--text); cursor: pointer; text-align: left;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.xw .nav-item:hover { background-color: var(--hover); }
-.xw .nav-item.active { font-weight: 700; background-color: var(--lav); color: var(--blue); }
-.xw .nav-item.active .nav-count { background: #fff; color: var(--blue); }
-.xw .nav-with-ic { display: inline-flex; align-items: center; gap: 18px; }
-.xw .nav-count {
-  font-size: 12px; font-weight: 500; color: var(--text-2); background: var(--hover);
-  padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums;
-}
-.xw .nav-div { height: 1px; background: var(--line); margin: 10px 12px; }
-.xw .nav-group-label { padding: 12px 18px 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
-.xw .side-foot { padding: 20px 18px; font-size: 13px; line-height: 16px; color: var(--text-3); }
-.xw .side-spacer { flex: 1; min-height: 24px; }
-.xw .account { padding: 4px 0 10px; }
-.xw .account-row {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 10px 14px; border-radius: 6px; border: none; background: transparent;
-  cursor: pointer; color: var(--text); text-align: left; transition: background-color 0.2s ease;
-}
-.xw .account-row:hover { background: var(--hover); }
-.xw .acct-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.xw .acct-fallback {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--ink); color: #fff; font-weight: 700; font-size: 16px;
-}
-.xw .acct-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.xw .acct-main b { font-size: 15px; font-weight: 700; }
-.xw .acct-main span { font-size: 12.5px; color: var(--text-3); }
-.xw .signin-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; height: 44px; border-radius: 4px; border: none;
-  background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.xw .signin-btn:hover { background: var(--blue-hover); }
-.xw .avatar-actions { display: flex; flex-direction: row; align-items: center; gap: 10px; }
-
-/* center rail */
-.xw .main {
-  width: 726px; max-width: 726px; flex-shrink: 0; height: 100vh;
-  overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
-  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
-}
-.xw .main::-webkit-scrollbar { display: none; }
-.xw .right-space { flex: 1; max-width: 220px; }
-@media (max-width: 1340px) { .xw .right-space { display: none; } }
-@media (max-width: 1100px) { .xw .main { border-left: none; border-right: none; width: 100%; max-width: 100%; } }
-
-.xw .head {
-  display: flex; align-items: center; gap: 20px;
-  padding: 0 16px; height: 53px; flex-shrink: 0;
-  border-bottom: 1px solid var(--line);
-}
-.xw .head-title { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; }
-.xw .head-sub { margin: 0; font-size: 12.5px; color: var(--text-3); }
-.xw .head-meta { font-size: 13px; color: var(--text-3); margin-left: auto; }
-.xw .sort-seg {
-  position: relative;
-  display: inline-flex; align-items: center; gap: 2px;
-  border: 1px solid var(--line); border-radius: 6px; padding: 2px;
-  background: var(--hover); white-space: nowrap;
-}
- .xw .sort-pill {
-  position: absolute; top: 2px; left: 0; height: calc(100% - 4px);
-  border-radius: 4px; background: var(--lav);
-  box-shadow: none;
-  z-index: 0; pointer-events: none;
-  transition: transform var(--t-fast) var(--ease-smooth-out), width var(--t-fast) var(--ease-smooth-out);
-  will-change: transform;
-}
-.xw .sort-opt {
-  position: relative; z-index: 1;
-  display: inline-flex; align-items: center; gap: 4px;
-  border: none; background: transparent; color: var(--text-2);
-  font-size: 12.5px; font-weight: 700; font-family: inherit;
-  border-radius: 4px; padding: 5px 10px; cursor: pointer;
-  transition: color var(--t-quick) ease;
-}
-.xw .sort-opt.on { background: transparent; color: var(--blue); box-shadow: none; }
-.xw .head-spacer { width: 34px; }
- .xw .back {
-  width: 44px; height: 44px; border-radius: 6px; border: none;
-  background: transparent; color: var(--text); cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: background-color 0.2s ease; margin-left: -8px;
-}
-.xw .back:hover { background-color: var(--hover); }
-
-@media (max-width: 687px) {
-  .xw .act-ic { width: 44px; height: 44px; }
-  .xw .toast { bottom: 72px; }
-  .xw .post { padding: 16px 14px 10px; }
-  .xw .headline-head { padding: 14px 14px 8px; }
-  .xw .headline-title { font-size: 22px; }
-  .xw .post-title { font-size: 22px; }
-  .xw .feed { padding-bottom: 104px; }
-  .xw .detail { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
-  .xw .head { padding: 0 14px; }
-  .xw .detail-body { margin: 10px 14px 4px; }
-  .xw .detail-title { margin: 8px 14px 4px; font-size: 27px; }
-  .xw .detail-img { width: calc(100% - 28px); margin: 10px 14px 4px; }
-  .xw .detail-sources { margin: 0 14px 4px; }
-  .xw .detail-actions { padding: 2px 14px; }
-  .xw .detail-link { margin: 14px; }
-  .xw .detail-byline { padding: 14px 14px 0; }
-  .xw .detail-img-below { margin: 14px 14px 8px; width: calc(100% - 28px); }
-  .xw .older-sep { margin: 20px 14px 2px; }
-  .xw .load-older { width: 100%; margin: 0; padding: 16px 14px; }
-}
-
-/* post card */
-.xw .post {
-  padding: 18px 18px 10px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.xw .post:hover { background-color: var(--hover); }
-.xw .post:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.xw .headline {
-  margin: 10px 12px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--hover);
-  box-shadow: none;
-}
-.xw .headline.tone-0 { background: #f1fbfd; border-color: #c3eff9; }
-.xw .headline.tone-1 { background: #fefdeb; border-color: #f4ea9c; }
-.xw .headline.tone-2 { background: #f0fde8; border-color: #c6eeac; }
-.xw .headline.tone-3 { background: #fef4fb; border-color: #f6cbe9; }
-.xw .headline-head {
-  padding: 14px 14px 10px;
-}
-.xw .headline-title {
-  margin: 0;
-  font-family: var(--serif); font-size: 24px; font-weight: 500; letter-spacing: -0.005em;
-  line-height: 1.12; color: var(--text);
-}
-.xw .headline-stories { padding: 0 0 6px; }
-.xw .headline .post { border-bottom: none; background: transparent; padding: 12px 12px 10px; }
-.xw .headline .post + .post { border-top: 1px solid rgba(10, 10, 10, 0.08); }
-.xw .headline .post:hover { background: rgba(255, 255, 255, 0.6); }
-.xw .headline-related .post-title { font-size: 16px; font-weight: 650; }
-.xw .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 6px; }
-.xw .post-src { font-size: 13px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
-.xw .post-time { font-size: 13px; color: var(--text-3); white-space: nowrap; }
-.xw .post-spacer { flex: 1; }
-.xw .post-rank { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.xw .post-group { font-size: 13px; color: var(--text-3); white-space: nowrap; }
-.xw .detail-coverage { margin: 16px 18px 4px; }
-.xw .detail-more { margin-top: 18px; border-top: 1px solid var(--line); }
-.xw .detail-more-title { margin: 0; padding: 18px 18px 6px; font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; }
-.xw .detail-coverage .section-label { margin: 0 0 4px; }
-.xw .coverage-list { margin: 0; padding: 0; list-style: none; }
-.xw .coverage-list li { position: relative; padding: 10px 0 10px 20px; border-bottom: 1px solid var(--line); }
-.xw .coverage-list li:last-child { border-bottom: none; }
-.xw .coverage-list li::before { content: ''; position: absolute; left: 2px; top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
-.xw .coverage-list li::after { content: ''; position: absolute; left: 5px; top: 27px; bottom: -2px; width: 1px; background: var(--line); }
-.xw .coverage-list li:last-child::after { display: none; }
-.xw .coverage-row { display: flex; gap: 10px; align-items: flex-start; text-decoration: none; color: inherit; }
-.xw .coverage-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.xw .coverage-title { font-size: 14.5px; font-weight: 600; line-height: 20px; letter-spacing: -0.01em; }
-.xw .coverage-row:hover .coverage-title { color: var(--blue); }
-.xw .coverage-meta { font-size: 12.5px; color: var(--text-3); }
-.xw .post-link { color: inherit; text-decoration: none; }
-.xw .post-link:hover { text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
-.xw .post-desc { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: var(--text); overflow-wrap: break-word; }
-.xw .tools-carousel-wrap { display: none; }
-@media (max-width: 687px) {
-  .xw .tools-carousel-wrap { display: block; border-bottom: 1px solid var(--line); padding: 18px 0 14px; background: var(--bg); }
-  .xw .tools-carousel-title { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; padding: 0 14px 10px; }
-  .xw .tools-carousel { overflow-x: auto; padding: 2px 14px 6px; scrollbar-width: none; }
-  .xw .tools-carousel::-webkit-scrollbar { display: none; }
-  .xw .tools-track { display: flex; width: max-content; }
-  .xw .tools-group { display: flex; gap: 10px; padding-right: 10px; }
-  .xw .tool-card {
-    min-width: 218px; max-width: 218px;
-    border: 1px solid var(--line); border-radius: 8px; background: #fff;
-    padding: 12px; display: flex; flex-direction: column; gap: 6px;
-    text-decoration: none; color: inherit;
-  }
-  .xw .tool-card-top { display: flex; align-items: center; gap: 6px; }
-  .xw .tool-card-title { font-size: 14px; font-weight: 700; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .xw .tool-card-sub { font-size: 12.5px; line-height: 17px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .xw .tool-card-meta { display: none; }
-}
-.xw .post-title { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: -0.005em; }
-.xw .post-dek {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; margin: 0 0 10px;
-  font-size: 15px; line-height: 1.45; color: var(--text-2);
-}
-/* Discussion cards (Top articles): the description is the story, so let
-   it run instead of cutting it at two lines. */
-.xw .post-dek.full { display: block; -webkit-line-clamp: unset; overflow: visible; }
-.xw .post-row { display: flex; flex-direction: row; align-items: flex-start; gap: 16px; }
-.xw .post-copy { flex: 1; min-width: 0; }
-.xw .post-thumb {
-  flex: 0 0 140px; width: 140px; height: 140px; object-fit: cover;
-  object-position: center 30%;
-  border-radius: 8px; display: block; background: var(--hover);
-  box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.06);
-}
-.xw .post-thumb-sm { flex-basis: 56px; width: 56px; height: 56px; border-radius: 10px; box-shadow: none; }
-.xw .post-img {
-  width: 100%; aspect-ratio: 16 / 10; max-height: 510px; object-fit: cover;
-  border-radius: 10px; margin: 10px 0 6px; display: block;
-  background: var(--hover);
-}
-.xw .post-img[data-status='loading'],
-.xw .post-thumb[data-status='loading'],
-.xw .headline-shot[data-status='loading'],
-.xw .detail-img[data-status='loading'] {
-  background: linear-gradient(100deg, var(--hover) 40%, #eeeef0 50%, var(--hover) 60%);
-  background-size: 200% 100%;
-  animation: img-shimmer 1.2s linear infinite;
-}
-.xw .post-img[data-status='ok'],
-.xw .post-thumb[data-status='ok'],
-.xw .headline-shot[data-status='ok'],
-.xw .detail-img[data-status='ok'] { animation: img-in 260ms var(--ease-smooth-out); }
-@keyframes img-shimmer { to { background-position: -200% 0; } }
-@keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .xw .post-img, .xw .post-thumb, .xw .headline-shot, .xw .detail-img { animation: none !important; }
-}
-.xw .post-sources { margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--text-3); }
-.xw .post-sum { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
-@media (min-width: 688px) { .xw .feed { padding-bottom: 96px; } }
-
-/* favicon stack */
-.xw .stack { display: inline-flex; align-items: center; }
-.xw .fav {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; border: 2px solid #fff;
-  box-shadow: 0 0 0 1px var(--line);
-  object-fit: contain;
-}
-.xw .fav + .fav { margin-left: -8px; }
-.xw .stack .fav { transition: transform var(--t-fast) var(--ease-smooth-out); }
-.xw .stack:hover .fav { transform: translateY(-3px); }
-.xw .stack:hover .fav:hover { transform: translateY(-5px) scale(1.12); position: relative; z-index: 2; }
-.xw .act-mark[data-burst="true"] .act-ic { animation: t-like-pop 420ms var(--ease-bounce); }
-@keyframes t-like-pop {
-  0% { transform: scale(1); }
-  30% { transform: scale(0.8); }
-  65% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-.xw .nav-count { animation: t-count-pop 280ms var(--ease-smooth-out); }
-@keyframes t-count-pop { from { transform: scale(0.7); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
-
-/* actions */
-.xw .actions { display: flex; justify-content: flex-end; gap: 4px; max-width: 100%; margin-top: 2px; }
-.xw .act {
-  display: inline-flex; align-items: center; gap: 2px;
-  border: none; background: transparent; cursor: pointer;
-  color: var(--text-3); font-size: 13px; padding: 0;
-}
-.xw .act-ic {
-  width: 40px; height: 40px; border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.xw .act-mark:hover .act-ic, .xw .act-share:hover .act-ic { background-color: var(--lav); color: var(--blue); }
-.xw .act-mark.on .act-ic { color: var(--blue); }
-
-/* detail view */
-@media (min-width: 688px) { .xw .detail { padding-bottom: 48px; } }
-/* Whatever ends the story view clears the fixed bottom nav (<=1100px): the story
-   itself, or "Keep reading" after it. */
-@media (max-width: 1100px) { .xw .detail { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
-.xw .detail:has(+ .detail-more) { padding-bottom: 0; }
-.xw .detail-more { padding-bottom: 48px; }
-@media (max-width: 1100px) { .xw .detail-more { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
-.xw .detail-byline { display: flex; align-items: center; gap: 8px; padding: 16px 18px 0; }
-.xw .detail-src { font-size: 15px; font-weight: 700; }
-.xw .detail-title { margin: 10px 18px 4px; font-family: var(--serif); font-size: 32px; font-weight: 500; line-height: 1.08; letter-spacing: -0.005em; }
-.xw .detail-img { width: calc(100% - 36px); max-height: 510px; object-fit: cover; border-radius: 10px; margin: 12px 18px 4px; }
-.xw .detail-sources { margin: 0 18px 4px; font-size: 13px; line-height: 16px; color: var(--text-3); }
-.xw .detail-body { margin: 12px 18px 4px; font-size: 16px; line-height: 25px; color: var(--text); }
-.xw .detail-take { margin: 14px 18px 4px; padding-left: 12px; border-left: 3px solid #ffef5f; font-size: 15px; line-height: 23px; color: var(--text); }
-.xw .detail-img-below { margin: 16px 18px 8px; }
-.xw .detail-actions { padding: 2px 18px; border-bottom: 1px solid var(--line); }
-.xw .detail-actions .actions { max-width: 100%; justify-content: flex-end; gap: 16px; padding: 4px 0; }
-.xw .detail-link {
-  display: inline-block; margin: 16px 18px;
-  font-size: 15px; font-weight: 700; color: var(--blue); text-decoration: none;
-}
-.xw .detail-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-
-/* signal — plain text */
-.xw .signal { font-size: 12.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-/* right rail */
-.xw .right { width: 330px; flex-shrink: 0; height: 100vh; overflow-y: auto; scrollbar-width: none; padding: 8px 16px 3rem 8px; }
-.xw .right::-webkit-scrollbar { display: none; }
-/* side 275 + main 726 + rail 330 = 1331px: below that the rail would overflow */
-@media (max-width: 1340px) { .xw .right { display: none; } }
-.xw .rail { background: var(--bg); border-radius: 12px; padding: 0; border: 1px solid var(--line); overflow: hidden; }
-.xw .rail + .rail { margin-top: 16px; }
-.xw .rail-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
-.xw .rail-title { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; flex: 1; }
-.xw .rail-items { display: flex; flex-direction: column; }
-.xw .pulse-row {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; row-gap: 3px;
-  align-items: flex-start; text-align: left;
-  padding: 12px 16px; border: none; background: transparent;
-  cursor: pointer; color: inherit; width: 100%;
-  transition: background-color 0.2s ease;
-}
-.xw .pulse-row .pulse-title { grid-column: 2; min-width: 0; }
-.xw .pulse-row .rail-sub { grid-column: 1 / -1; }
-.xw .sponsored-tool-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px;
-  padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line);
-  background: transparent; text-decoration: none; color: inherit; box-sizing: border-box;
-  transition: background-color 0.15s ease;
-}
-.xw .sponsored-tool-row--feed { display: none !important; }
-@media (max-width: 1340px) { .xw .sponsored-tool-row--feed { display: grid !important; } }
-.xw .sponsored-tool-row--feed { border-top: 1px solid var(--line); }
-.xw .tools-sponsor-wrap { padding: 0; }
-.xw .tools-sponsor-wrap .sponsored-tool-row { width: 100%; box-sizing: border-box; }
-.xw .sponsored-tool-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.xw .sponsored-tool-row .sponsor-label { grid-column: 1 / -1; }
-.xw .sponsored-tool-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.xw .sponsored-tool-row .sponsor-desc { grid-column: 1 / -1; }
-.xw .sponsored-tool-row .sponsor-visit { grid-column: 1 / -1; }
-.xw .sponsor-label { color: var(--text-3); font-size: 9.5px; font-weight: 700; line-height: 12px; letter-spacing: 0.055em; text-transform: uppercase; }
-.xw .sponsor-title { min-width: 0; overflow: hidden; color: var(--text); font-size: 15px; font-weight: 650; line-height: 20px; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
-.xw .sponsor-desc { color: var(--text-2); font-size: 13px; line-height: 18px; overflow-wrap: break-word; }
-.xw .sponsor-visit { display: inline-flex; align-items: center; gap: 3px; width: fit-content; color: var(--blue); font-size: 11.5px; font-weight: 600; line-height: 14px; }
-.xw .rail-logo { width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; align-self: flex-start; margin-top: 2px; }
-.xw .rail-items { padding-bottom: 8px; }
-/* No hairline under the last row: the open slot below brings its own top line. */
-.xw .rail-items > :last-child { border-bottom: 0; }
-/* StocksBrew sits under the paid rows: a gap keeps it out of the "Sponsored" group. */
-.xw .rail-items > .sponsored-tool-row + .house-tool-row { margin-top: 8px; }
-.xw .fav-solo { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
-.xw .pulse-row:hover { background: var(--hover); }
-.xw .sponsored-tool-row:hover { background: var(--hover); }
-.xw .sponsored-tool-row:hover .sponsor-visit { color: var(--blue-hover); }
-.xw .pulse-title { min-width: 0; overflow: hidden; font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: -0.008em; text-overflow: ellipsis; white-space: nowrap; }
-.xw .rail-sub { display: block; font-size: 13px; font-weight: 400; line-height: 18px; color: var(--text-2); overflow-wrap: break-word; }
-.xw .rail-sponsored { flex: none; }
-.xw .promo-row {
-  display: inline-flex; align-items: center; gap: 4px; width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid var(--line);
-  background: transparent; color: var(--text-3); cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 16px;
-  text-align: left; transition: color 0.15s ease;
-}
-.xw .promo-row:hover { color: var(--text); }
-.xw .promo-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.xw .promo-slot { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-top: 1px solid var(--line); }
-/* a Trace ticket, quiet on the white rail: dashed edge, ink stamp, outlined button */
-.xw .promo-ticket {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  padding: 16px 16px 18px; border: 1px dashed #c7c7c7; border-radius: 10px;
-  background: #fff; color: var(--text);
-}
-.xw .promo-stamp {
-  display: inline-block; padding: 2px 8px; border: 1.5px solid var(--text); border-radius: 4px;
-  background: #fff; color: var(--text); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
-  transform: rotate(-3deg);
-}
-.xw .promo-ticket-line { margin: 4px 0 0; font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; }
-.xw .promo-ticket-sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-2); }
-.xw .promo-cta {
-  width: 100%; height: 42px; margin-top: 6px; border: 1px solid #c7c7c7; border-radius: 4px;
-  background: #fff; color: var(--text); cursor: pointer;
-  font-family: inherit; font-size: 14.5px; font-weight: 600;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-.xw .promo-cta:hover { border-color: var(--text); }
-.xw .promo-cta:active { transform: translateY(1px); }
-.xw .promo-cta:focus-visible,
-.xw .promo-proof-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
-.xw .promo-proof-link {
-  align-self: center; margin-top: 4px; color: var(--text-3); font-size: 12px; font-weight: 600; line-height: 16px;
-  text-decoration: none; white-space: nowrap;
-}
-.xw .promo-proof-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.xw .promo-overlay {
-  position: fixed; inset: 0; z-index: 400; background: rgba(10,10,10,0.45);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
-  animation: t-fade-in var(--t-quick) var(--ease-smooth-out);
-}
-@keyframes t-fade-in { from { opacity: 0; } to { opacity: 1; } }
-.xw .promo-modal { animation: t-modal-in var(--t-fast) var(--ease-smooth-out); transform-origin: center; }
-@keyframes t-modal-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
-.xw .promo-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 12px; padding: 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
-.xw .promo-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.xw .promo-title { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.08; letter-spacing: -0.005em; }
-.xw .promo-x { border: none; background: transparent; cursor: pointer; color: var(--text-2); padding: 6px; border-radius: 4px; }
-.xw .promo-x:hover { background: var(--hover); }
-.xw .promo-price { margin: 0 0 16px; font-size: 13.5px; color: var(--text-2); }
-.xw .promo-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-.xw .promo-input {
-  display: block; width: 100%; box-sizing: border-box; margin-top: 6px;
-  border: 1px solid #8f8f8f; border-radius: 3px; padding: 11px 12px;
-  font-size: 15px; font-family: inherit; color: var(--text); background: #fff; outline: none;
-}
-.xw .promo-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(22, 52, 204, 0.18); }
-.xw .promo-error { margin: 0 0 12px; font-size: 13px; color: #d31717; }
-.xw .promo-pay {
-  width: 100%; height: 46px; border: none; border-radius: 4px;
-  background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
-  cursor: pointer;
-}
-.xw .promo-pay:disabled { opacity: 0.7; cursor: wait; }
-.xw .promo-support { margin: 12px 0 0; font-size: 12.5px; color: var(--text-2); text-align: center; }
-.xw .promo-support a { color: var(--blue); text-decoration: none; }
-.xw .promo-support a:hover { text-decoration: underline; }
-.xw .celebrate-modal { text-align: center; }
-.xw .celebrate-badge {
-  width: 56px; height: 56px; border-radius: 50%; margin: 4px auto 12px;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(0,186,124,0.12); color: #00BA7C;
-}
-.xw .celebrate-title { text-align: center; }
-.xw .celebrate-sub { text-align: center; }
-.xw .perk-list { margin: 0 0 18px; padding: 0; list-style: none; text-align: left; }
-.xw .perk-list li {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 9px 2px; border-bottom: 1px solid var(--line);
-  font-size: 14.5px; font-weight: 600;
-}
-.xw .perk-list li:last-child { border-bottom: none; }
-.xw .perk-list svg { flex-shrink: 0; margin-top: 2px; color: #00BA7C; }
-.xw .miss-list svg { color: #d31717; }
-.xw button.pick { font: inherit; cursor: pointer; }
-.xw .pick-danger { color: #d31717; border-color: rgba(211,23,23,0.4); }
-.xw .cancel-confirm {
-  width: 100%; margin-top: 10px; height: 44px; border: none; background: transparent;
-  color: var(--text-2); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
-}
-.xw .cancel-confirm:hover { color: #d31717; }
-.xw .cancel-confirm:disabled { opacity: 0.6; cursor: wait; }
-.xw .rail-sig { font-size: 12.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.xw .rail-sum { font-size: 13px; line-height: 19px; color: var(--text-2); }
-
-/* profile view */
-.xw .avatar { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #fff; background: #fff; object-fit: contain; }
-.xw .save-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 38px; padding: 0 18px; border-radius: 4px; border: 1px solid #c7c7c7;
-  background: var(--bg); color: var(--text-2); font-size: 15px; font-weight: 700; cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.xw .save-btn:hover:not(:disabled) { background: var(--hover); }
-.xw .save-btn:disabled { opacity: 0.6; cursor: default; }
-.xw .save-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-.xw .save-btn.primary:hover { background: var(--blue-hover); }
-@keyframes save-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 52, 204, 0.4); }
-  50% { box-shadow: 0 0 0 7px rgba(22, 52, 204, 0); }
-}
-.xw .save-btn.pulse { animation: save-pulse 1.6s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .xw .save-btn.pulse { animation: none; } }
-.xw .save-note {
-  animation: t-panel-in var(--t-slow) var(--ease-smooth-out);
-  display: flex; align-items: center; gap: 9px;
-  margin: 10px 18px 0; padding: 10px 12px;
-  border: 1px solid rgba(0, 186, 124, 0.35); background: rgba(0, 186, 124, 0.08);
-  border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--text);
-}
-.xw .save-note-ic {
-  animation: t-check-in var(--t-very-slow) var(--ease-smooth-out);
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 22px; height: 22px; border-radius: 9999px;
-  background: var(--green); color: #fff; flex-shrink: 0;
-}
-.xw .save-note-text { flex: 1; min-width: 0; }
-.xw .save-note-cta {
-  border: none; background: transparent; color: var(--blue);
-  font-size: 13.5px; font-weight: 700; font-family: inherit;
-  cursor: pointer; white-space: nowrap; padding: 0;
-}
-.xw .save-note-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
-@keyframes t-check-in {
-  0% { opacity: 0; transform: scale(0.5) rotate(-25deg); filter: blur(4px); }
-  60% { opacity: 1; transform: scale(1.08) rotate(3deg); filter: blur(0); }
-  100% { transform: scale(1) rotate(0); }
-}
-/* "Make Trace yours": a lavender card, 1440-style (art, serif title, three points) */
-.xw .welcome-strip {
-  position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; align-items: center;
-  margin: 14px 16px; padding: 18px 44px 18px 18px; border-radius: 12px; background: var(--lav);
-  animation: t-panel-in var(--t-slow) var(--ease-smooth-out);
-}
-.xw .welcome-strip-art { width: 104px; }
-.xw .welcome-strip-art svg { display: block; width: 100%; height: auto; }
-.xw .welcome-strip-main { min-width: 0; }
-.xw .welcome-strip-title { margin: 0 0 4px; font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; }
-.xw .welcome-strip-sub { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-2); }
-.xw .welcome-strip-points { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 14px; padding: 0; list-style: none; font-size: 13.5px; font-weight: 600; color: var(--text); }
-.xw .welcome-strip-points li { display: inline-flex; align-items: center; gap: 6px; }
-.xw .welcome-strip-points svg { color: var(--blue); }
-.xw .welcome-strip-cta {
-  border: none; border-radius: 4px; background: var(--blue); color: #fff;
-  font-size: 15px; font-weight: 600; font-family: inherit;
-  height: 40px; padding: 0 18px; cursor: pointer; white-space: nowrap;
-  transition: background-color 0.15s ease;
-}
-.xw .welcome-strip-cta:hover { background: var(--blue-hover); }
-.xw .welcome-strip-cta:disabled { opacity: 0.7; cursor: wait; }
-.xw .welcome-strip-x {
-  position: absolute; top: 8px; right: 8px;
-  border: none; background: transparent; color: var(--text-2);
-  padding: 8px; border-radius: 4px; cursor: pointer; display: inline-flex;
-}
-.xw .welcome-strip-x:hover { background: rgba(10, 10, 10, 0.06); color: var(--text); }
-@media (max-width: 687px) {
-  .xw .welcome-strip { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; margin: 12px 14px; padding: 16px 40px 16px 14px; }
-  .xw .welcome-strip-art { width: 72px; margin-top: 4px; }
-  .xw .welcome-strip-title { font-size: 24px; }
-  .xw .welcome-strip-cta { width: 100%; }
-}
-.xw .profile-hero { display: flex; gap: 16px; padding: 20px 18px 6px; }
-.xw .profile-hero .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.xw .profile-hero-main { flex: 1; min-width: 0; }
-.xw .profile-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.xw .profile-hero-id { min-width: 0; }
-.xw .pro-badge { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 9px; border-radius: 4px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; vertical-align: middle; }
-.xw .profile-name { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1.08; letter-spacing: -0.005em; }
-.xw .profile-handle { margin: 2px 0 0; font-size: 14.5px; color: var(--text-3); }
-.xw .profile-bio { margin: 10px 0 8px; font-size: 15px; line-height: 20px; }
-.xw .profile-stats { display: flex; gap: 6px; align-items: baseline; font-size: 14px; color: var(--text-3); }
-.xw .profile-stats b { color: var(--text); font-weight: 700; }
-.xw .p-group { padding: 20px 18px 0; }
-.xw .p-group-last { padding-bottom: 32px; }
-.xw .p-group-title { margin: 0 0 4px; font-family: var(--serif); font-size: 22px; font-weight: 500; line-height: 1.1; letter-spacing: -0.005em; }
-.xw .p-group-sub { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--text-3); }
-.xw .p-checks { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.xw .p-check {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: 100%; padding: 13px 16px; border: none; border-top: 1px solid var(--line);
-  background: var(--bg); color: var(--text); font-family: inherit; font-size: 15px;
-  font-weight: 500; text-align: left; cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-.xw .p-check:first-child { border-top: none; }
-.xw .p-check:hover { background: var(--hover); }
-.xw .p-check.on { font-weight: 700; }
-.xw .p-check-ic {
-  width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid #8f8f8f;
-  display: grid; place-items: center; color: #fff; flex-shrink: 0;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-.xw .p-check.on .p-check-ic { background: var(--blue); border-color: var(--blue); }
-.xw .p-footnote { margin: 10px 0 0; font-size: 13px; color: var(--text-3); }
-.xw .p-footnote.unsaved { color: #c77700; font-weight: 600; }
-.xw .p-card { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.xw .p-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; }
-.xw .p-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.xw .p-row-title { font-size: 15px; font-weight: 600; }
-.xw .p-row-sub { font-size: 13px; line-height: 1.45; color: var(--text-3); }
-.xw .p-link {
-  border: none; background: none; padding: 0; color: var(--blue);
-  font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: none;
-  cursor: pointer; white-space: nowrap;
-}
-.xw .p-link:hover { text-decoration: underline; }
-.xw .p-link.danger { color: #d31717; }
-.xw .p-switch {
-  position: relative; width: 46px; height: 28px; flex-shrink: 0; border: none;
-  border-radius: 9999px; background: #c7c7c7; cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.xw .p-switch:disabled { opacity: 0.5; cursor: default; }
-.xw .p-switch.on { background: var(--green); }
-.xw .p-switch-knob {
-  position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(10, 10, 10, 0.25);
-  transition: transform 0.2s var(--ease-smooth-out);
-}
-.xw .p-switch.on .p-switch-knob { transform: translateX(18px); }
-.xw .p-signout {
-  width: 100%; padding: 14px 16px; border: 1px solid #c7c7c7; border-radius: 4px;
-  background: var(--bg); color: #d31717; font-family: inherit; font-size: 15px;
-  font-weight: 700; cursor: pointer; transition: background-color 0.15s ease;
-}
-.xw .p-signout:hover { background: rgba(211, 23, 23, 0.05); }
-.xw .p-signin { width: 100%; }
-@media (prefers-reduced-motion: reduce) {
-  .xw .p-switch, .xw .p-switch-knob, .xw .p-check, .xw .p-check-ic { transition: none; }
-}
-@media (max-width: 687px) {
-  .xw .profile-hero { padding: 16px 14px 4px; gap: 12px; }
-  .xw .profile-hero .avatar { width: 60px; height: 60px; }
-  .xw .profile-hero-top { flex-wrap: wrap; }
-  .xw .profile-name { font-size: 21px; line-height: 26px; }
-  .xw .p-group { padding: 18px 14px 0; }
-  .xw .p-group-last { padding-bottom: 28px; }
-}
-.xw .bm-search {
-  border: 1px solid var(--line); border-radius: 4px; background: var(--hover);
-  padding: 7px 14px; font-size: 13.5px; font-family: inherit; color: var(--text);
-  outline: none; width: 160px;
-}
-.xw .bm-search:focus { border-color: var(--blue); background: #fff; }
-@media (max-width: 687px) { .xw .bm-search { width: 110px; } }
-
-/* empty state + toast */
-.xw .empty { padding: 56px 24px; text-align: center; }
-.xw .empty-title { margin: 0 0 6px; font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.08; }
-.xw .empty-sub { margin: 0; font-size: 15px; color: var(--text-2); }
-.xw .empty-retry {
-  margin-top: 16px; padding: 9px 20px; border-radius: 4px;
-  border: 1px solid #c7c7c7; background: var(--bg); color: var(--text);
-  font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.xw .empty-retry:hover { background: var(--hover); }
-.xw .caught-up { margin: 10px 0 30px; padding: 38px 24px; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.xw .caught-up-badge { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--blue); color: #fff; margin-bottom: 12px; }
-.xw .caught-up-title { margin: 0 0 6px; font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.08; letter-spacing: -0.005em; color: var(--text); }
-.xw .caught-up-sub { margin: 0; font-size: 14px; color: var(--text-2); }
-
-/* older stories */
-.xw .older-sep { display: flex; align-items: center; gap: 12px; margin: 22px 18px 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.xw .older-sep::before, .xw .older-sep::after { content: ''; height: 1px; background: var(--line); flex: 1; }
-.xw .load-older {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; margin: 0; height: auto; padding: 18px;
-  border: none; border-top: 1px solid var(--line); border-radius: 0;
-  background: transparent; color: var(--text);
-  font-size: 15px; font-weight: 700; font-family: inherit;
-  cursor: pointer; transition: background-color 0.2s ease;
-}
-.xw .load-older:hover:not(:disabled) { background: var(--hover); }
-.xw .load-older:disabled { opacity: 0.7; cursor: wait; }
-.xw .older-end { margin: 16px 18px 34px; text-align: center; font-size: 13.5px; color: var(--text-3); }
-.xw .older-error { margin: 0 18px 24px; text-align: center; font-size: 13.5px; font-weight: 600; color: #d31717; }
-.xw .toast {
-  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-  max-width: calc(100vw - 32px); text-align: center;
-  background: #0a0a0a; color: #fff; font-size: 14px; font-weight: 600;
-  padding: 12px 20px; border-radius: 6px; z-index: 900;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
-  animation: toast-in 0.2s ease-out; white-space: nowrap;
-}
-@keyframes toast-in { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .xw .toast,
-  .xw .sort-pill,
-  .xw .fav,
-  .xw .act-mark[data-burst="true"] .act-ic,
-  .xw .nav-count,
-  .xw .promo-overlay,
-  .xw .promo-modal,
-  .xw .save-note,
-  .xw .save-note-ic,
-  .xw .welcome-strip { animation: none !important; transition: none !important; }
-}
-${retentionCss}
-.xw .ret-sotd { padding: 22px 0 26px; }
-.xw .ret-sotd-kicker { padding: 0 18px; margin-bottom: 16px; }
-.xw .ret-sotd-shot,
-.xw .ret-sotd.lead .ret-sotd-shot { width: 100%; max-width: none; height: 340px; margin: 0 0 22px; }
-.xw .ret-sotd-copy { padding: 0 18px; }
-/* The feed is a full-screen shell; behind it, the page is white, not the site's cream. */
-body:has(> .xw) { background: #ffffff; }
-@media (max-width: 687px) {
-  .xw, .xw .main { height: 100dvh; }
-  /* Pinned to the visible screen: in-app browsers (X's link preview) can size or
-     offset the page differently, which left a cream band above the topic chips. */
-  .xw { position: fixed; inset: 0; height: auto; }
-  .xw .main { height: 100%; }
-  .xw .head {
-    height: auto; min-height: 53px; flex-wrap: wrap;
-    padding: 10px 14px 8px; gap: 8px 10px; align-items: center;
-  }
-  .xw .head-title { font-size: 24px; }
-  .xw .head .sort-seg { margin-left: auto; }
-  .xw .post { padding: 16px 14px 12px; }
-  .xw .post-row {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "thumb title title"
-      "thumb dek dek"
-      "meta meta actions";
-    column-gap: 12px;
-    row-gap: 8px;
-    align-items: start;
-  }
-  .xw .post-row:not(:has(.post-thumb)) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title title" "dek dek" "meta actions";
-  }
-  .xw .post-row:has(.post-thumb-sm) { grid-template-columns: 56px minmax(0, 1fr) auto; }
-  .xw .post-copy { display: contents; padding: 0; }
-  .xw .post-thumb {
-    grid-area: thumb;
-    width: 88px; height: 88px; flex: none;
-    max-width: none; border-radius: 8px;
-    box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.06);
-  }
-  .xw .post-thumb-sm { width: 56px; height: 56px; border-radius: 8px; }
-  .xw .post-title {
-    grid-area: title; align-self: start;
-    font-size: 22px; margin: 0; line-height: 1.1;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .xw .post-dek { grid-area: dek; margin: 0; font-size: 14px; }
-  .xw .post-meta { grid-area: meta; margin: 0; min-width: 0; align-self: center; }
-  .xw .post-copy > .actions { grid-area: actions; margin: 0; align-self: center; flex-shrink: 0; }
-  .xw .post-rank { display: none; }
-  .xw .headline {
-    margin: 0; border: none; border-radius: 0; border-bottom: 1px solid var(--line);
-    box-shadow: none; background: transparent;
-  }
-  .xw .headline-head { padding: 14px 14px 8px; }
-  .xw .headline .post { padding: 14px 14px 12px; }
-  .xw .ret-sotd { padding: 18px 0 22px; }
-  .xw .ret-sotd-kicker { padding: 0 14px; margin-bottom: 14px; }
-  .xw .ret-sotd-shot,
-  .xw .ret-sotd.lead .ret-sotd-shot { height: 200px; margin: 0 0 16px; }
-  .xw .ret-sotd-copy { padding: 0 14px; }
-  .xw .ret-sotd-title { font-size: 28px; }
-  .xw .ret-pulse-hook-head { padding: 12px 14px 10px; }
-  .xw .ret-pulse-hook-item { flex-direction: column; padding: 14px 0 16px; gap: 12px; }
-  .xw .ret-pulse-hook-copy { padding: 0 14px; }
-  .xw .ret-pulse-hook-thumb {
-    width: 100%; max-width: none; height: 180px; flex: none;
-    border-radius: 0; box-shadow: none;
-  }
-  .xw .ret-pulse-hook-body strong { font-size: 18px; }
-}
-`;

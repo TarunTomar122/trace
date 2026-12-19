@@ -11,10 +11,13 @@ export default function ShareBar({
   url,
   text,
   event = 'daily_edition_shared',
+  variant = 'buttons',
 }: {
   url: string;
   text: string;
   event?: 'daily_edition_shared' | 'featured_page_shared';
+  /** `buttons`: outline buttons (featured pages). `links`: a quiet text row styled by the page (.bp-share, /brief). */
+  variant?: 'buttons' | 'links';
 }) {
   const [copied, setCopied] = useState(false);
   const shareUrl = `${url}?from=share`;
@@ -45,20 +48,24 @@ export default function ShareBar({
     }
   }
 
+  const links = variant === 'links';
   // Rectangular outline buttons, as on the homepage (lib/home-css.ts .hp-btn-line).
-  const button =
-    'inline-flex h-10 items-center gap-2 rounded-[3px] border border-[#c7c7c7] bg-white px-4 text-[15px] text-[#0a0a0a] transition-colors hover:border-[#0a0a0a]';
+  const button = links
+    ? 'bp-share-item'
+    : 'inline-flex h-10 items-center gap-2 rounded-[3px] border border-[#c7c7c7] bg-white px-4 text-[15px] text-[#0a0a0a] transition-colors hover:border-[#0a0a0a]';
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className={links ? 'bp-share' : 'flex flex-wrap items-center gap-2.5'}>
+      {links && <span className="bp-share-label">Share</span>}
       <a
         className={button}
         href={`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track('x')}
+        aria-label={links ? 'Share on X' : undefined}
       >
-        Share on X
+        {links ? 'X' : 'Share on X'}
       </a>
       <a
         className={button}
@@ -73,7 +80,7 @@ export default function ShareBar({
         {copied ? 'Link copied' : 'Copy link'}
       </button>
       {/* Phones get the system share sheet; it falls back to copying the link. */}
-      <button type="button" className={`${button} sm:hidden`} onClick={nativeShare}>
+      <button type="button" className={`${button} ${links ? 'bp-share-more' : 'sm:hidden'}`} onClick={nativeShare}>
         More…
       </button>
     </div>

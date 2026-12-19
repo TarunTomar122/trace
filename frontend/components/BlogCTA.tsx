@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, X } from "lucide-react";
 import { trackBlogCtaClicked, trackNewsletterSignup } from "@/lib/posthog";
 import { isNewsletterSubscribed, markNewsletterSubscribed, onNewsletterSubscribed } from "@/lib/newsletter-local";
 import { firstTouch } from "@/lib/first-touch";
@@ -115,7 +114,7 @@ export function BlogEmailCard({ slug, placement }: { slug: string; placement: "i
       onClick={() => trackBlogCtaClicked(slug, "article_end", "feed")}
       className="bl-feedlink"
     >
-      {label} <ArrowRight size={14} aria-hidden="true" />
+      {label}
     </Link>
   );
 
@@ -225,61 +224,13 @@ export function InlineTraceCTA({
         {blurb ||
           "Trace groups model releases, company news, and what actually changed from 100+ sources, ranked and summarized in about five minutes. Every story, Pulse, the archive, and agent access are included. Free for everyone, open source. No RSS, no newsletter pile."}
       </p>
-      <div className="hp-btns">
-        <Link
-          href={feedHref(slug, "inline_cta")}
-          onClick={() => trackBlogCtaClicked(slug, "inline_cta", "feed")}
-          className="hp-btn hp-btn-dark"
-        >
-          {buttonLabel || "Open today's briefing"} <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-/** Sticky bottom bar, mobile only. Mount once per article page. Steps aside while an email card is on screen. */
-export function StickyBlogBar({ slug }: { slug: string }) {
-  const [dismissed, setDismissed] = useState(false);
-  const [cardInView, setCardInView] = useState(false);
-
-  useEffect(() => {
-    const cards = document.querySelectorAll("[data-blog-email-card]");
-    if (!cards.length || typeof IntersectionObserver === "undefined") return;
-    const visible = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      setCardInView(visible.size > 0);
-    });
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
-
-  if (dismissed || cardInView) return null;
-  return (
-    <div className="bl-sticky">
-      <div className="bl-sticky-in">
-        <p className="bl-sticky-text">
-          5-minute AI briefing, free
-        </p>
-        <Link
-          href={feedHref(slug, "sticky_bar")}
-          onClick={() => trackBlogCtaClicked(slug, "sticky_bar", "feed")}
-          className="bl-sticky-btn"
-        >
-          Open it <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-        <button
-          onClick={() => setDismissed(true)}
-          aria-label="Dismiss"
-          className="bl-sticky-x"
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
-      </div>
+      <Link
+        href={feedHref(slug, "inline_cta")}
+        onClick={() => trackBlogCtaClicked(slug, "inline_cta", "feed")}
+        className="tb-btn"
+      >
+        {buttonLabel || "Open today's briefing"}
+      </Link>
     </div>
   );
 }

@@ -141,9 +141,6 @@ export default function BlogPost() {
           </ol>
         </nav>
 
-        <Link href="/blog" className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block">
-          ← Back to Blog
-        </Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Comparisons</span>
@@ -594,17 +591,17 @@ export default function BlogPost() {
             <ul className="space-y-2">
               <li>
                 <Link href="/blog/feedly-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  Feedly alternatives: free-plan limits for 6 readers →
+                  Feedly alternatives: free-plan limits for 6 readers
                 </Link>
               </li>
               <li>
                 <Link href="/blog/best-rss-reader-apps" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  RSS reader apps: 5 free picks compared →
+                  RSS reader apps: 5 free picks compared
                 </Link>
               </li>
               <li>
                 <Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  Tech news aggregator apps: 7 compared →
+                  Tech news aggregator apps: 7 compared
                 </Link>
               </li>
             </ul>

@@ -3,6 +3,9 @@ import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
 import Footer from "@/components/Footer";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
+import { EDITORIAL_CSS } from "@/lib/editorial-pages-css";
+import { RESOURCES_CSS } from "@/lib/resources-css";
+import { HOME_FONT_VARS } from "@/lib/home-fonts";
 
 export const metadata: Metadata = {
   title: "Tech Reading Resources, Guides & Comparisons | Trace",
@@ -90,7 +93,7 @@ const RESOURCE_SECTIONS = [
   },
   {
     title: "Product",
-    description: "How Trace works, pricing, and getting started.",
+    description: "How Trace works and where to start reading.",
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Tools Directory", href: "/tools" },
@@ -99,50 +102,89 @@ const RESOURCE_SECTIONS = [
   },
 ];
 
+const sectionId = (title: string) => `rs-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+/** Three places to begin, picked from the sections below. */
+const START_HERE = [
+  {
+    label: "How to stay updated with tech news",
+    href: "/blog/how-to-stay-updated-with-tech-news",
+    body: "Pick a few sources, one daily summary and a set time to read.",
+  },
+  {
+    label: "The best way to keep up with AI news daily",
+    href: "/blog/best-way-to-keep-up-with-ai-news-daily",
+    body: "A ten-minute routine, with the popular AI newsletters and readers compared.",
+  },
+  {
+    label: "Information overload solutions",
+    href: "/blog/information-overload-solutions",
+    body: "Seven practical ways to filter the noise and protect your focus.",
+  },
+];
+
 export default function ResourcesHubPage() {
   return (
-    <div className="landing-page landing-grid-bg min-h-screen">
+    <div className={`ed rs ${HOME_FONT_VARS}`}>
+      <style>{EDITORIAL_CSS}</style>
+      <style>{RESOURCES_CSS}</style>
       <PublicHeader />
-      <main className="px-4 sm:px-6">
-        <section className="mx-auto max-w-6xl pt-16 pb-10 sm:pt-24 sm:pb-14">
-          <div className="max-w-3xl">
-            <p className="public-kicker">Resources</p>
-            <h1 className="public-title mt-4">
-              Everything you need<br className="hidden sm:block" />
-              to read smarter
-            </h1>
-            <p className="public-deck mt-5">
-              Guides, comparisons, use cases, and tool reviews, organized by what you&apos;re
-              trying to solve. Pick a section and go.
+      <main>
+        <section className="wrap hero rs-hero" aria-labelledby="resources-title">
+          <div>
+            <span className="label">Resources</span>
+            <h1 id="resources-title">Read less. Know <em>more.</em></h1>
+            <p className="lede">
+              Guides, comparisons and reviews for keeping up with tech without living in your tabs, sorted by what
+              you’re trying to fix.
             </p>
+          </div>
+          <div className="rs-start">
+            <h2 id="start-title" className="rs-start-title">New here? Start with these</h2>
+            <ol>
+              {START_HERE.map((item, index) => (
+                <li key={item.href}>
+                  <span className="rs-n" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <Link href={item.href} className="rs-start-link">{item.label}</Link>
+                    <p>{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl pb-20">
-          <div className="grid gap-x-12 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+        <section className="wash" aria-label="All resources">
+          <div className="wrap block rs-grid">
             {RESOURCE_SECTIONS.map((section) => (
-              <section key={section.title} className="public-list-section">
-                <h2 className="text-[1.5rem] font-semibold tracking-[-0.025em] text-foreground">
-                  {section.title}
-                </h2>
-                <p className="mt-2 text-[16px] leading-[1.65] text-secondary">
-                  {section.description}
-                </p>
-                <ul className="mt-5 space-y-3">
+              <section key={section.title} className="rs-section" aria-labelledby={sectionId(section.title)}>
+                <h2 id={sectionId(section.title)}>{section.title}</h2>
+                <p className="body">{section.description}</p>
+                <ul>
                   {section.links.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="group flex items-start justify-between gap-4 text-[15px] font-medium leading-6 text-foreground transition-colors hover:text-accent"
-                      >
-                        <span>{link.label}</span>
-                        <span aria-hidden="true" className="text-secondary transition-transform group-hover:translate-x-0.5">↗</span>
-                      </Link>
+                      {link.href.startsWith("/feed") ? (
+                        <a href={link.href}>{link.label}</a>
+                      ) : (
+                        <Link href={link.href}>{link.label}</Link>
+                      )}
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
+          </div>
+        </section>
+
+        <section className="wrap block rs-end" aria-labelledby="rs-end-title">
+          <h2 id="rs-end-title">Or skip the reading list <em>entirely.</em></h2>
+          <p className="lede">
+            Trace reads over 100 sources every morning and sends the stories that matter in one five-minute email.
+          </p>
+          <div className="btns">
+            <Link href="/brief" className="btn">Read today’s brief</Link>
+            <Link href="/how-it-works" className="btn btn-soft">See how it works</Link>
           </div>
         </section>
       </main>

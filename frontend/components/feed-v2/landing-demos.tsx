@@ -38,7 +38,7 @@ export function FeedDemo({ stories }: { stories: LandingDemoStory[] }) {
           <span className="yg-streak">🔥 3-day streak</span>
         </span>
         <span className="yg-feed-tabs">
-          <span className="yg-feed-tab on">✦ For you</span>
+          <span className="yg-feed-tab on">Popular</span>
           <span className="yg-feed-tab">Recent</span>
         </span>
       </div>

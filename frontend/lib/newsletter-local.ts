@@ -1,5 +1,5 @@
 // Remembers, on this device, that the reader already signed up for the daily email,
-// so the email asks (the feed's corner card, the blog cards) never show to someone
+// so the email asks (the feed's Trace Daily form, the blog cards) never show to someone
 // who is already subscribed.
 
 const KEY = 'trace_nl_subscribed';

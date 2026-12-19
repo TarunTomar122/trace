@@ -104,7 +104,6 @@ export default function BlogPost() {
             <li className="text-gray-900 dark:text-white font-medium" aria-current="page">SmartNews Alternatives</li>
           </ol>
         </nav>
-        <Link href="/blog" className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block">← Back to Blog</Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Comparisons</span>
@@ -243,9 +242,9 @@ export default function BlogPost() {
           <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
             <h3 className={`text-lg font-semibold text-gray-900 dark:text-white mb-3 ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>Read Next</h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/flipboard-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Flipboard alternatives →</Link></li>
-              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News alternatives →</Link></li>
-              <li><Link href="/blog/newsbreak-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">NewsBreak alternatives →</Link></li>
+              <li><Link href="/blog/flipboard-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Flipboard alternatives</Link></li>
+              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News alternatives</Link></li>
+              <li><Link href="/blog/newsbreak-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">NewsBreak alternatives</Link></li>
             </ul>
           </div>
         </div>

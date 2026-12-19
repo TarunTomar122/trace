@@ -114,13 +114,15 @@ def render(sponsor: dict[str, Any], name: str) -> tuple[str, str, str]:
         live = f"Thank you for sponsoring Trace. {title} is live now, and your spot renews on {until}."
     else:
         live = f"Thank you for sponsoring Trace. {title} is live now and stays up until {until}."
-    where_lead = "Readers see it in two places:"
+    where_lead = "Readers see it in four places:"
     where = [
-        ("The feed", feed, "in the Tools column on desktop, at the top of Top articles on phones, and at the end of Home."),
-        ("The Trace Daily pages", brief, "in the right-hand column on wider screens."),
+        ("The homepage", f"{APP_URL}/", "under the headline, for readers who aren't signed in."),
+        ("The feed", feed, "in the right column on wide screens; on phones and tablets, in Home and at the top of Top articles."),
+        ("Trace Daily", brief, "in the daily email, and beside each edition on the web on wider screens."),
+        ("The Trace new tab", None, "as a card in the Chrome extension, for readers who use it."),
     ]
     own = ("On your side: every visit from Trace arrives tagged utm_source=trace and utm_medium=sponsored, with the spot "
-           "it came from in utm_content (desktop_tools, pulse_mobile, home_feed_end or brief_rail; your stats page "
+           "it came from in utm_content (desktop_tools, pulse_mobile, home_feed_end, brief_rail or home_landing; your stats page "
            "says which is which). Filter by source \"trace\" in Google Analytics, Plausible or whatever you use.")
     ours = ("On our side: we count every click too, by day and by where it happened. Your numbers are on your own "
             "stats page, updated live:")
@@ -131,7 +133,7 @@ def render(sponsor: dict[str, Any], name: str) -> tuple[str, str, str]:
 
     text = "\n\n".join([
         hi, live, where_lead,
-        "\n".join(f"- {label}: {url}, {what}" for label, url, what in where),
+        "\n".join(f"- {label}: {url}, {what}" if url else f"- {label}: {what}" for label, url, what in where),
         own, f"{ours}\n{stats}", gap, change, thanks, "Tarat, founder of Trace",
         "You're getting this because you bought a sponsor spot on yourtrace.online.",
     ])
@@ -139,7 +141,11 @@ def render(sponsor: dict[str, Any], name: str) -> tuple[str, str, str]:
         _p(html.escape(hi)),
         _p(html.escape(live)),
         _p(html.escape(where_lead)),
-        _bullets([f"<strong>{html.escape(label)}</strong> ({_a(url)}), {html.escape(what)}" for label, url, what in where]),
+        _bullets([
+            f"<strong>{html.escape(label)}</strong> ({_a(url)}), {html.escape(what)}" if url
+            else f"<strong>{html.escape(label)}</strong>: {html.escape(what)}"
+            for label, url, what in where
+        ]),
         _p(html.escape(own)),
         _p(html.escape(ours.rstrip(":") + ".")),
         _p(html.escape(gap)),

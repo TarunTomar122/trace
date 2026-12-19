@@ -1,20 +1,20 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Join the Waitlist | Trace",
-  description: "Join Trace and get early access to your personalized intelligence feed. Be the first to experience adaptive content curation.",
+  title: "You're in | Trace",
+  description: "Trace is open to everyone. Open your feed of the day's AI and tech stories.",
   robots: {
     index: false,
     follow: true,
   },
   openGraph: {
-    title: "Join the Waitlist | Trace",
-    description: "Join Trace and get early access to your personalized intelligence feed. Be the first to experience adaptive content curation.",
+    title: "You're in | Trace",
+    description: "Trace is open to everyone. Open your feed of the day's AI and tech stories.",
     url: "https://www.yourtrace.online/waitlist",
   },
   twitter: {
-    title: "Join the Waitlist | Trace",
-    description: "Join Trace and get early access to your personalized intelligence feed.",
+    title: "You're in | Trace",
+    description: "Trace is open to everyone. Open your feed of the day's AI and tech stories.",
   },
 };
 

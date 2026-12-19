@@ -512,7 +512,7 @@ export function foldSameEventStories(stories: FeedStory[]): FeedStory[] {
 }
 
 /**
- * /feed and /story/[id] are cached pages, so a failed feed or sponsor read must not
+ * The homepage, /feed and /story/[id] are cached pages, so a failed feed or sponsor read must not
  * become the copy every reader gets. Throwing during a background rebuild
  * keeps the last good page; the next rebuild tries again. The build itself
  * (and local dev) still renders the retry state, so a Firestore blip can't
@@ -522,6 +522,31 @@ export function keepLastGoodPage(data: Pick<FeedViewData, 'feedError' | 'promote
   if (!data.feedError && !data.promotedError) return;
   if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PHASE === 'phase-production-build') return;
   throw new Error('[feed-view] feed or sponsor read failed; keeping the last cached page');
+}
+
+// The day's stories as /feed lists them: today's ranked doc plus the last
+// day's carry-over. No "12m ago" labels in the cached page: they go stale in
+// the cache and would make every rebuild a changed page (an ISR write). The
+// browser formats them from ts / at (agoLabel).
+function feedStories(feedResult: { data: Doc; previous?: Doc } | null): FeedStory[] {
+  const data = feedResult?.data || {};
+  return withRecentCarryOver(
+    mapTrendingToStories(data.trending, data.trending_topics),
+    feedResult?.previous ? mapTrendingToStories(feedResult.previous.trending, feedResult.previous.trending_topics) : [],
+  ).map((story) => ({ ...story, time: '', coverage: story.coverage.map((c) => ({ ...c, time: '' })) }));
+}
+
+/**
+ * The homepage's edition preview: the same cached feed and sponsor reads as
+ * /feed, without the reach count or Pulse. Preserve the last good edition on ISR errors.
+ */
+export async function loadLandingShowcaseData(): Promise<{ stories: FeedStory[]; feedDate: string; promoted: Array<{ id: string; title: string; url: string; sub: string }> }> {
+  const [feedResult, promoted] = await Promise.all([
+    getCachedFeed().catch(() => null),
+    getPromotedTools().catch(() => null),
+  ]);
+  keepLastGoodPage({ feedError: !feedResult, promotedError: promoted === null });
+  return { stories: feedStories(feedResult), feedDate: feedResult?.date || '', promoted: promoted ?? [] };
 }
 
 export async function loadFeedViewData(): Promise<FeedViewData> {
@@ -534,14 +559,7 @@ export async function loadFeedViewData(): Promise<FeedViewData> {
   const feedDate = feedResult?.date || '';
   const data = feedResult?.data || {};
   const pulse = data.daily_pulse_roles?.developer || { tools: [], discussions: [], blogs: [] };
-
-  // No "12m ago" labels in the cached page: they go stale in the cache and
-  // would make every rebuild a changed page (an ISR write). The browser
-  // formats them from ts / at (agoLabel).
-  const stories = withRecentCarryOver(
-    mapTrendingToStories(data.trending, data.trending_topics),
-    feedResult?.previous ? mapTrendingToStories(feedResult.previous.trending, feedResult.previous.trending_topics) : [],
-  ).map((story) => ({ ...story, time: '', coverage: story.coverage.map((c) => ({ ...c, time: '' })) }));
+  const stories = feedStories(feedResult);
   const headlines = parseHeadlines(data.headlines);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -2,10 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import FeedFooter from "@/components/FeedFooter";
 import StoryWireFooter from "@/components/StoryWireFooter";
+import { displaySerif } from "@/lib/home-fonts";
+import { STORY_PAGE_CSS } from "@/lib/story-page-css";
 
 export function getStoryBackLabel(returnHref: string): string {
   if (returnHref.startsWith("/feed")) return "Back to feed";
@@ -42,7 +45,8 @@ export default function StoryPageShell({
 
   if (isApp) {
     return (
-      <div className="story-page story-page--app min-h-screen bg-white">
+      <div className={`story-page story-page--app tr-story ${displaySerif.variable} min-h-screen bg-white`}>
+        <style>{STORY_PAGE_CSS}</style>
         <header className="sticky top-0 z-40 bg-white px-4 pt-3 pb-3 sm:px-6">
           <div className="edition-feed-nav edition-feed-nav--story mx-auto max-w-6xl">
             <a href={backHref} className="story-page-header-back">
@@ -54,14 +58,14 @@ export default function StoryPageShell({
               className="story-page-header-logo flex items-center gap-2.5 no-underline"
               style={{ color: "inherit" }}
             >
-              <img src="/trace.webp" alt="Trace" className="h-5 w-auto" />
+              <Image src="/trace.webp" width={20} height={20} alt="" className="h-5 w-auto" />
               <span className="text-[13px] font-bold tracking-[0.12em] text-[#111827]">TRACE</span>
             </a>
             <div className="story-page-header-end">
               {shareButton}
               {user?.photoURL ? (
                 <Link href="/feed?tab=profile" prefetch={false}>
-                  <img src={user.photoURL} alt="Profile" className="h-8 w-8 rounded-full ring-2 ring-white" />
+                  <Image unoptimized src={user.photoURL} width={32} height={32} alt="Profile" className="h-8 w-8 rounded-full ring-2 ring-white" />
                 </Link>
               ) : (
                 <Link
@@ -91,12 +95,13 @@ export default function StoryPageShell({
   }
 
   return (
-    <div className={`story-page${isShare ? " story-page--share" : ""}`}>
+    <div className={`story-page tr-story ${displaySerif.variable}${isShare ? " story-page--share" : ""}`}>
+      <style>{STORY_PAGE_CSS}</style>
       <header className="story-page-header">
         <div className="story-page-nav">
-          <Link href="/" className="story-page-logo">
-            <img src="/trace.webp" alt="Trace" className="h-5 w-auto" />
-            <span>TRACE</span>
+          <Link href="/" className="story-page-logo" aria-label="Trace home">
+            <span aria-hidden="true">Trace</span>
+            <Image src="/trace.webp" width={26} height={26} alt="" />
           </Link>
           <Link href={ctaHref} className="story-page-cta">
             {ctaLabel}

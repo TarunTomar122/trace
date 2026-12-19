@@ -125,9 +125,6 @@ export default function BlogPost() {
           </ol>
         </nav>
 
-        <Link href="/blog" className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block">
-          ← Back to Blog
-        </Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Comparisons</span>
@@ -335,9 +332,9 @@ export default function BlogPost() {
               Read Next
             </h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/flipboard-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Flipboard alternatives →</Link></li>
-              <li><Link href="/blog/smartnews-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">SmartNews alternatives →</Link></li>
-              <li><Link href="/blog/ground-news-alternatives-for-tech" className="text-blue-600 dark:text-blue-400 hover:underline">Ground News alternatives for tech news →</Link></li>
+              <li><Link href="/blog/flipboard-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Flipboard alternatives</Link></li>
+              <li><Link href="/blog/smartnews-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">SmartNews alternatives</Link></li>
+              <li><Link href="/blog/ground-news-alternatives-for-tech" className="text-blue-600 dark:text-blue-400 hover:underline">Ground News alternatives for tech news</Link></li>
             </ul>
           </div>
         </div>

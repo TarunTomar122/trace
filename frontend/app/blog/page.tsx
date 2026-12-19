@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock, Calendar } from "lucide-react";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
+import EditorialArticleShell from "@/components/EditorialArticleShell";
 import { BlogEmailCard } from "@/components/BlogCTA";
-import { ArticleImage } from "@/components/ArticleImage";
+import PostList, { LeadPost, TopicNav } from "./PostList";
 import { blogPosts } from "./content";
 import { standaloneBlogPosts } from "./standalone-content";
 import { generateCollectionPageSchema, SITE_BASE_URL } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { BLOG_CSS } from "@/lib/blog-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
 
 export const metadata: Metadata = {
   title: "Blog | Trace | Tech News, Productivity & AI Insights",
@@ -37,14 +32,6 @@ export const metadata: Metadata = {
   }
 };
 
-const CATEGORIES = [
-  { key: "all", label: "All Posts" },
-  { key: "comparisons", label: "Tools & Comparisons" },
-  { key: "guides", label: "Guides" },
-  { key: "ai-tools", label: "AI & Tech" },
-  { key: "research", label: "Research" },
-] as const;
-
 export default function BlogPage() {
   const allPosts = [
     ...blogPosts.map((post) => ({ ...post, isStandalone: false })),
@@ -65,127 +52,45 @@ export default function BlogPage() {
   );
 
   return (
-    <div className={`hp bl ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{BLOG_CSS}</style>
+    <EditorialArticleShell bare>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
-      <PublicHeader />
 
-      <main>
-        {/* Hero */}
-        <div className="hp-top">
-          <section className="hp-hero bl-hero">
-            <p className="bl-tag">Blog</p>
-            <h1 className="hp-h1">
-              Guides & insights for{" "}<br className="hidden sm:block" />
-              smarter tech reading
-            </h1>
-            <p className="hp-hero-p">
+      <div className="tb-wrap">
+        <header className="tb-mast">
+          <p className="tb-label">Trace guides</p>
+          <h1 className="tb-h1">
+            Guides &amp; insights for <em>smarter</em> tech reading
+          </h1>
+          <div className="tb-mast-side">
+            <p className="tb-deck">
               Expert guides on tech news aggregation, productivity, AI tools, and building better information diets.
               Written for developers, founders, and anyone drowning in tabs.
             </p>
-            <div className="hp-btns">
-              <Link href="/feed?utm_source=blog&utm_medium=hero&utm_campaign=blog_index" className="hp-btn hp-btn-dark">
-                Read today&apos;s tech brief <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
-        </div>
-
-        <div className="bl-band">
-          <div className="bl-wrap">
-            {/* Featured Post */}
-            <Link href={`/blog/${featuredPost.slug}`} className="bl-feat">
-              <div className="bl-feat-img">
-                <ArticleImage
-                  thumbnail={featuredPost.image}
-                  title={featuredPost.title}
-                  alt={featuredPost.title}
-                  className="bl-img"
-                />
-              </div>
-              <div className="bl-feat-body">
-                <p className="bl-tag" data-cat={featuredPost.category}>
-                  {featuredPost.tag}
-                </p>
-                <h2 className="bl-feat-title">{featuredPost.title}</h2>
-                <p className="bl-feat-ex">{featuredPost.excerpt}</p>
-                <div className="bl-meta">
-                  <span className="bl-read">
-                    Read article
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <Clock size={14} aria-hidden="true" />
-                    {featuredPost.readTime}
-                  </span>
-                  <span>
-                    <Calendar size={14} aria-hidden="true" />
-                    {featuredPost.date}
-                  </span>
-                </div>
-              </div>
+            <Link href="/feed?utm_source=blog&utm_medium=hero&utm_campaign=blog_index" className="tb-btn">
+              Read today&apos;s tech brief
             </Link>
-
-            {/* Category Pills */}
-            <div className="bl-chips">
-              {CATEGORIES.map((cat) => (
-                <Link
-                  key={cat.key}
-                  href={cat.key === "all" ? "/blog" : `/blog/category/${cat.key}`}
-                  className={`bl-chip${cat.key === "all" ? " is-active" : ""}`}
-                >
-                  {cat.label}
-                </Link>
-              ))}
-            </div>
-
-            {/* All Posts Grid */}
-            <div className="bl-grid">
-              {remainingPosts.map((post) => (
-                <Link key={post.slug} href={`/blog/${post.slug}`} className="bl-card">
-                  <div className="bl-card-img">
-                    <ArticleImage
-                      thumbnail={post.image}
-                      title={post.title}
-                      alt={post.title}
-                      className="bl-img"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="bl-card-body">
-                    <p className="bl-tag" data-cat={post.category}>
-                      {post.tag}
-                    </p>
-                    <h2 className="bl-card-title">{post.title}</h2>
-                    <p className="bl-card-ex">{post.excerpt}</p>
-                    <div className="bl-meta">
-                      <span className="bl-read">
-                        Read article
-                        <ArrowRight size={13} aria-hidden="true" />
-                      </span>
-                      <span>
-                        <Clock size={13} aria-hidden="true" />
-                        {post.readTime}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </div>
-        </div>
+        </header>
+        <TopicNav active="all" />
 
-        {/* The Trace Daily signup (there is no separate posts email). */}
-        <section className="bl-end" aria-label="Subscribe to Trace Daily">
-          <BlogEmailCard slug="blog-index" placement="end" />
+        <LeadPost post={featuredPost} />
+
+        <section className="tb-index" aria-labelledby="all-guides">
+          <div className="tb-index-head">
+            <h2 id="all-guides" className="tb-label">All guides</h2>
+            <p>{allPosts.length} guides, newest first</p>
+          </div>
+          <PostList posts={remainingPosts} headingLevel="h3" />
         </section>
-      </main>
+      </div>
 
-      <Footer variant="landing" />
-    </div>
+      {/* The Trace Daily signup (there is no separate posts email). */}
+      <section className="tb-end" aria-label="Subscribe to Trace Daily">
+        <BlogEmailCard slug="blog-index" placement="end" />
+      </section>
+    </EditorialArticleShell>
   );
 }

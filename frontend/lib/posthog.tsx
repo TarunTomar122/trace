@@ -227,7 +227,7 @@ export function trackSponsoredToolClicked({
   sponsorId: string;
   title: string;
   domain: string;
-  placement: 'desktop_tools' | 'home_feed_end' | 'pulse_mobile' | 'brief_rail';
+  placement: 'desktop_tools' | 'home_feed_end' | 'pulse_mobile' | 'brief_rail' | 'home_landing';
   position: number;
   feedDate?: string;
 }) {
@@ -301,9 +301,9 @@ export function trackSubscriptionCancelled(plan: string) {
 }
 
 // Conversion funnel events
-// The feed's corner email card: shown, then dismissed or a signup (newsletter_signup, source feed_prompt).
-export function trackNewsletterPrompt(action: "shown" | "dismissed") {
-  capture("newsletter_prompt", { surface: "web", action });
+// Report the placement readers actually see. The two responsive forms share one signup source.
+export function trackNewsletterPrompt(placement: "feed_rail" | "feed_inline") {
+  capture("newsletter_prompt", { surface: "web", action: "shown", placement });
 }
 
 export function trackNewsletterSignup(

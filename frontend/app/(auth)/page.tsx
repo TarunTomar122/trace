@@ -4,10 +4,11 @@ import {
   generateHomeApplicationSchema,
 } from '@/lib/home-seo';
 import { generateFAQSchema } from '@/lib/seo';
-import { LANDING_FAQ } from '@/components/feed-v2/LandingScreen';
-import LandingScreen from '@/components/feed-v2/LandingScreen';
+import LandingScreen, { LANDING_FAQ } from '@/components/feed-v2/LandingScreen';
 import LandingAuthRedirect from './LandingAuthRedirect';
-import { listDailyEditions } from '@/lib/daily-editions';
+import LandingShowcase from '@/components/feed-v2/LandingShowcase';
+import { loadLandingShowcaseData } from '@/lib/feed-view';
+import { buildShowcaseEdition, showcaseSponsors } from '@/lib/landing-showcase';
 
 export const metadata: Metadata = {
   title: "Trace: free daily tech and AI news digest",
@@ -46,8 +47,7 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function HomePage() {
-  // Today's real brief for the Trace Daily row's preview (demo stories if none yet).
-  const [edition] = await listDailyEditions(1);
+  const showcase = await loadLandingShowcaseData();
   return (
     <>
       <LandingAuthRedirect />
@@ -59,7 +59,15 @@ export default async function HomePage() {
           ),
         ]}
       />
-      <LandingScreen edition={edition ?? null} />
+      <LandingScreen
+        showcase={
+          <LandingShowcase
+            edition={buildShowcaseEdition(showcase.stories, showcase.feedDate)}
+            sponsors={showcaseSponsors(showcase.promoted)}
+            feedDate={showcase.feedDate}
+          />
+        }
+      />
     </>
   );
 }

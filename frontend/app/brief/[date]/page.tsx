@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Mail } from 'lucide-react';
 import PublicHeader from '@/components/PublicHeader';
 import Footer from '@/components/Footer';
 import LandingHeroSignup from '@/components/feed-v2/LandingHeroSignup';
-import BriefStrip from '../BriefStrip';
 import ShareBar from '../ShareBar';
 import BriefStory from '../BriefStory';
 import EditionToc, { EditionJump, type TocGroup } from './EditionToc';
 import { RailSponsorCard, RailSubscribeCard, type RailSponsor } from './EditionSubscribeRail';
 import { getPromotedTools } from '@/lib/feed-view';
-import { HOME_CSS } from '@/lib/home-css';
-import { BRIEF_CSS } from '@/lib/brief-css';
+import { editionTitle } from '../edition-dates';
+import { BRIEF_PAPER_CSS } from '../brief-paper-css';
 import { HOME_FONT_VARS } from '@/lib/home-fonts';
 import { laneKicker } from '@/lib/newsletter-prefs';
 import {
@@ -30,7 +28,6 @@ import { metadataTitle, SITE_BASE_URL } from '@/lib/seo';
 export const revalidate = 600;
 
 type Props = { params: Promise<{ date: string }> };
-
 
 /** "Story of the day" first, then one kicker each time the label changes. */
 function kickerFor(stories: DailyStory[], index: number): string {
@@ -61,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const edition = isEditionDate(date) ? await getDailyEdition(date) : null;
   if (!edition) return { title: metadataTitle('Trace Daily'), robots: { index: false } };
 
-  const title = `${edition.stories.length} big things in tech · ${formatEditionDate(date)}`;
+  const title = `${editionTitle(edition.stories.length)} · ${formatEditionDate(date)}`;
   const description = edition.stories
     .slice(0, 3)
     .map((story) => story.title)
@@ -90,11 +87,11 @@ export default async function DailyEditionPage({ params }: Props) {
   const { newer, older } = neighbours(recent.map((item) => item.date), date);
   const url = editionUrl(date);
   const toc = tocGroups(edition.stories);
-  const shareText = `${edition.stories.length} big things in tech today (${formatEditionDate(date, 'short')}) via Trace`;
+  const shareText = `${editionTitle(edition.stories.length)} today (${formatEditionDate(date, 'short')}) via Trace`;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `${edition.stories.length} big things in tech · ${formatEditionDate(date)}`,
+    name: `${editionTitle(edition.stories.length)} · ${formatEditionDate(date)}`,
     url,
     datePublished: edition.published_at || `${date}T08:00:00+05:30`,
     isAccessibleForFree: true,
@@ -110,34 +107,39 @@ export default async function DailyEditionPage({ params }: Props) {
   };
 
   return (
-    <div className={`hp ${HOME_FONT_VARS} min-h-screen`}>
-      <style>{HOME_CSS}</style>
-      <style>{BRIEF_CSS}</style>
+    <div className={`bp ${HOME_FONT_VARS} min-h-screen`}>
+      <style>{BRIEF_PAPER_CSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <PublicHeader subscribeHref="#subscribe" />
-      <BriefStrip />
 
       <main>
-        <div className="br-layout">
-          {/* Desktop only: the sticky contents column, left of the reading column. */}
-          <aside className="br-toc-col">
+        <div className="bp-wrap bp-ed-layout">
+          {/* Wide screens: the contents column, left of the reading column. */}
+          <aside className="bp-toc-col">
             <EditionToc groups={toc} />
           </aside>
-          <article className="br-edition">
-            <p className="hp-kicker"><Mail size={17} strokeWidth={2} aria-hidden="true" /> Trace Daily</p>
-            <h1 className="hp-h1">{edition.stories.length} big things in tech</h1>
-            <p className="br-meta">
-              <time dateTime={date}>{formatEditionDate(date)}</time>
-              {' · '}
-              <Link href="/brief">All editions</Link>
-            </p>
-            <div className="br-share">
-              <ShareBar url={url} text={shareText} />
-            </div>
+
+          <article className="bp-ed">
+            <header className="bp-ed-head">
+              <p className="bp-label">Trace Daily</p>
+              <h1>{editionTitle(edition.stories.length)}</h1>
+              <p className="bp-dateline">
+                <time dateTime={date}>{formatEditionDate(date)}</time>
+                <span className="bp-dot" aria-hidden="true">·</span>
+                <Link href="/brief">All editions</Link>
+              </p>
+              <div className="bp-ed-tools">
+                <p className="bp-ed-invite">
+                  Free in your inbox every morning.{' '}
+                  <a href="#subscribe" className="bp-link">Subscribe</a>
+                </p>
+                <ShareBar url={url} text={shareText} variant="links" />
+              </div>
+            </header>
             <EditionJump groups={toc} />
 
-            {/* One reading column; one kicker per topic run. */}
-            <ol className="br-stories">
+            {/* One reading column; one label per topic run. */}
+            <ol className="bp-stories">
               {edition.stories.map((story, index) => (
                 <li key={story.url} id={`story-${index + 1}`} data-story={index + 1}>
                   <BriefStory story={story} kicker={kickerFor(edition.stories, index)} lead={index === 0} eager={index < 2} />
@@ -145,11 +147,12 @@ export default async function DailyEditionPage({ params }: Props) {
               ))}
             </ol>
           </article>
-          {/* Wide screens only: the sponsors, then the subscribe card, sticky like the contents column. */}
-          <aside className="br-rail-col" aria-label="Sponsor and subscribe">
-            <div className="br-rail">
+
+          {/* Widest screens: the sponsors, then the subscribe card, beside the stories. */}
+          <aside className="bp-rail-col" aria-label="Sponsor and subscribe">
+            <div className="bp-rail">
               {/* One label for the group; each card still says "Sponsored" to screen readers. */}
-              {railSponsors.length > 0 && <p className="br-sponsor-label br-sponsors-label">Sponsored</p>}
+              {railSponsors.length > 0 && <p className="bp-rail-label">Sponsored</p>}
               {railSponsors.map((sponsor, index) => (
                 <RailSponsorCard key={sponsor.id} sponsor={sponsor} editionDate={date} position={index + 1} />
               ))}
@@ -158,29 +161,45 @@ export default async function DailyEditionPage({ params }: Props) {
           </aside>
         </div>
 
-        <section className="br-join" aria-labelledby="join-title">
-          <div className="hp-join-box">
-            <div className="hp-join-top">
-              <div>
-                <h2 className="hp-join-title" id="join-title">Get this in your inbox every morning</h2>
-                <p className="hp-join-sub">The day’s biggest tech and AI stories, every morning. Free, no account needed.</p>
-                <p className="br-join-more">
-                  Want only AI and robotics, or five stories instead of ten?{' '}
-                  <Link href="/brief/customize">Build your own brief</Link>.
-                </p>
-              </div>
-              <LandingHeroSignup placement="box" source="daily_page" />
+        <section className="bp-band" id="subscribe" aria-labelledby="join-title">
+          <div className="bp-wrap bp-join">
+            <div>
+              <p className="bp-label">Trace Daily</p>
+              <h2 id="join-title">Get this in your inbox every <em>morning.</em></h2>
+              <p className="bp-join-sub">The day’s biggest tech and AI stories in one short email. Free, no account needed.</p>
+            </div>
+            <div>
+              <LandingHeroSignup
+                placement="box"
+                inputId="subscribe-email"
+                source="daily_page"
+                submitLabel="Get the daily brief"
+                placeholder="Your email address"
+              />
+              <p className="bp-join-more">
+                Want only AI and robotics, or five stories instead of ten?{' '}
+                <Link href="/brief/customize" className="bp-link">Build your own brief</Link>.
+                {' '}Rather follow the news as it breaks?{' '}
+                {/* A full page load, as in the site footer: the feed is its own app. */}
+                <a href="/feed" className="bp-link">Open the feed</a>.
+              </p>
             </div>
           </div>
         </section>
 
-        <nav className="br-nav" aria-label="Other editions">
+        <nav className="bp-wrap bp-pager" aria-label="Other editions">
           {older ? (
-            <Link href={`/brief/${older}`} className="hp-btn hp-btn-line">← {formatEditionDate(older, 'short')}</Link>
+            <Link href={`/brief/${older}`} className="bp-pager-edge">
+              Earlier edition
+              <b>{formatEditionDate(older, 'short')}</b>
+            </Link>
           ) : <span />}
-          <Link href="/brief" className="hp-btn hp-btn-line">All editions</Link>
+          <Link href="/brief" className="bp-btn bp-btn-soft bp-pager-all">All editions</Link>
           {newer ? (
-            <Link href={`/brief/${newer}`} className="hp-btn hp-btn-line">{formatEditionDate(newer, 'short')} →</Link>
+            <Link href={`/brief/${newer}`} className="bp-pager-edge bp-pager-next">
+              Later edition
+              <b>{formatEditionDate(newer, 'short')}</b>
+            </Link>
           ) : <span />}
         </nav>
       </main>

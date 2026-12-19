@@ -123,9 +123,6 @@ export default function BlogPost() {
           </ol>
         </nav>
 
-        <Link href="/blog" className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block">
-          ← Back to Blog
-        </Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Comparisons</span>
@@ -294,9 +291,9 @@ export default function BlogPost() {
               Read Next
             </h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">Tech news aggregator apps: 7 compared →</Link></li>
-              <li><Link href="/blog/feedly-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Feedly Alternatives: 7 Free Options Worth Trying →</Link></li>
-              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News Alternatives: 6 Better Options for Tech News →</Link></li>
+              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">Tech news aggregator apps: 7 compared</Link></li>
+              <li><Link href="/blog/feedly-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Feedly Alternatives: 7 Free Options Worth Trying</Link></li>
+              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News Alternatives: 6 Better Options for Tech News</Link></li>
             </ul>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Get Started | Trace",
-  description: "Personalize your Trace experience. Tell us about your interests and we'll curate the perfect intelligence feed for you.",
+  description: "Pick the topics that order your Trace feed and choose whether to get the morning email.",
   robots: {
     index: false,
     follow: false,

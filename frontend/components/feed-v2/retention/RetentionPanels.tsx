@@ -1,5 +1,6 @@
 'use client';
 
+import LandingDeliveryTime from '@/components/feed-v2/LandingDeliveryTime';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight, Bell, Check, Chrome, Flame, Share2, Sparkles, Star, Zap,
@@ -414,7 +415,6 @@ export function StoryOfDayCard({
               <span>· Ongoing</span>
               {onToggleFollow ? (
                 <ThreadFollowButton
-                  threadId={story.threadId}
                   following={following}
                   onToggle={onToggleFollow}
                 />
@@ -454,11 +454,9 @@ export function StreakPill({ streak }: { streak: number }) {
 }
 
 export function ThreadFollowButton({
-  threadId,
   following,
   onToggle,
 }: {
-  threadId: string;
   following: boolean;
   onToggle: () => void;
 }) {
@@ -476,7 +474,6 @@ export function ThreadFollowButton({
 
 export function CaughtUpLaunchpad({
   streak,
-  storiesRead,
   dailyOn,
   dailyBusy,
   onToggleDaily,
@@ -487,7 +484,6 @@ export function CaughtUpLaunchpad({
   pulsePreview,
 }: {
   streak: number;
-  storiesRead: number;
   dailyOn: boolean;
   dailyBusy?: boolean;
   onToggleDaily: () => void;
@@ -504,7 +500,7 @@ export function CaughtUpLaunchpad({
       <p className="ret-launchpad-sub">
         {streak > 1
           ? `${streak}-day reading streak — keep it going tomorrow morning.`
-          : 'A fresh edition lands every morning around 8:30am UK time.'}
+          : <>A fresh edition lands every day around <LandingDeliveryTime />.</>}
       </p>
       <div className="ret-launchpad-actions">
         {!dailyOn ? (

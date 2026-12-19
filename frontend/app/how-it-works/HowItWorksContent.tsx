@@ -1,142 +1,180 @@
 import Link from "next/link";
-import {
-  Newspaper,
-  GitMerge,
-  Sparkles,
-  TrendingUp,
-  Zap,
-} from "lucide-react";
-import HpJoinBox from "@/components/HpJoinBox";
-import { HandArrow } from "@/components/feed-v2/home-art";
+import LandingHeroSignup from "@/components/feed-v2/LandingHeroSignup";
+import LandingDeliveryTime from "@/components/feed-v2/LandingDeliveryTime";
+import { EXAMPLE_STORY } from "@/lib/example-story";
+import { CHROME_EXTENSION_URL } from "@/lib/retention";
 
-const IN_SHORT = [
-  { title: "Scan", body: "We read over a hundred tech sources every morning." },
-  { title: "Group", body: "We fold every outlet’s take on a story into one." },
-  { title: "Summarise", body: "We sum each one up in a few lines, sources attached." },
-];
+const FEED_HREF = "/feed?utm_source=site&utm_medium=how_it_works";
+const CHROME_HREF = `${CHROME_EXTENSION_URL}?utm_source=yourtrace&utm_medium=how_it_works`;
+const ANDROID_HREF =
+  "/api/affiliate/outbound?target=android_app&next=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Donline.yourtrace.app";
 
-const STEPS = [
+/** Steps 1-3, told through the example story beside them. */
+const MAKING = [
   {
-    num: 1,
-    icon: Newspaper,
-    title: "Sources",
-    body: "Trace scans 100+ news sites, communities, and platforms, including TechCrunch, Hacker News, Reddit, Product Hunt and GitHub, so you don't have to open each one separately.",
+    title: "We read everything first",
+    body: "Before you wake up, Trace checks more than 100 sources: tech publications, company announcements, research labs, Hacker News, Reddit, Product Hunt and GitHub.",
   },
   {
-    num: 2,
-    icon: GitMerge,
-    title: "Grouping",
-    body: "Identical stories across sources get collapsed into one item. No more reading the same OpenAI launch on five different sites. One story, one brief, links to all the original coverage.",
+    title: "Same event, one story",
+    body: "When several outlets report the same thing, their reports become one story. On 16 December, five sites covered Apple’s Texas-built Mac minis. You saw it once.",
   },
   {
-    num: 3,
-    icon: Sparkles,
-    title: "AI Summaries",
-    body: "Each story group gets a short brief, so you get the full picture in seconds. Deep dive links are there if you want more, but you won't need them most days.",
-  },
-  {
-    num: 4,
-    icon: TrendingUp,
-    title: "Signal Boost",
-    body: "Community discussions, hot takes, and trending topics get ranked by engagement and relevance, not clickbait. See what people are actually saying and which takes have substance.",
-  },
-  {
-    num: 5,
-    icon: Zap,
-    title: "Your Daily Pulse",
-    body: "Everything lands in one scannable feed and a morning email. About five minutes, linked to sources, with nothing you don't need. One tab, one brief, and you're caught up for the day.",
+    title: "A few plain lines, with proof",
+    body: "Each story gets a short summary of what happened, with every original report linked underneath, so you can check anything in one tap.",
   },
 ];
 
 const FAQS = [
   {
     q: "Where do the stories come from?",
-    a: "Trace scans 100+ news sites, communities, and platforms every morning, including TechCrunch, Hacker News, Reddit, Product Hunt and GitHub. Sources are always linked so you can verify anything in one tap.",
+    a: "More than 100 news sites, communities and platforms, including TechCrunch, Hacker News, Reddit, Product Hunt and GitHub. Every story links its sources so you can check anything in one tap.",
   },
   {
     q: "How is this different from an RSS reader?",
-    a: "RSS readers show you everything. Trace groups identical stories into one item, writes a short brief, and ranks the day so the top stories cover what matters. You read one page, not fifty feeds.",
+    a: "An RSS reader shows you everything, including the same launch five times. Trace groups identical stories into one, writes a short summary and ranks the day, so the top of the page is what matters. You read one page, not fifty feeds.",
   },
   {
     q: "What do I get?",
-    a: "Everything is included: every ranked story with its full brief, Pulse discussions and tools, the archive, bookmarks that sync, your personalised ranking, and read-only agent access. Free for everyone, and open source.",
+    a: "Everything: every ranked story with its full summary, Pulse discussions and tools, the archive, bookmarks that sync, your personalised ranking and read-only agent access. Free for everyone.",
   },
   {
     q: "How does personalisation work?",
-    a: "Pick your interests in your profile and your For You feed is ordered around them. They only change the ordering, nothing else. No black box: the same transparent ranking, weighted to your topics.",
+    a: "Pick your interests in your profile and Popular is ordered around them. They only change the order, nothing else: the same ranking, weighted to your topics.",
   },
   {
     q: "Is there an app or email version?",
-    a: "Trace is web-first today at yourtrace.online/feed, with a Chrome extension that puts the ranked feed in every new tab and an Android app. A free daily email brief lands every morning, and you can pick its topics, length (5, 10 or 15 stories) and format at yourtrace.online/brief/customize.",
+    a: "Trace is web-first at yourtrace.online/feed, with a Chrome extension that puts the ranked feed in every new tab and an Android app. The free daily email arrives every morning, and you can pick its topics, length (5, 10 or 15 stories) and format at yourtrace.online/brief/customize.",
   },
 ];
 
 export default function HowItWorksContent() {
   return (
     <>
-      <section className="hp-how-wrap" aria-labelledby="in-short-title">
-        <div className="hp-how">
-          <h2 className="hp-hand" id="in-short-title">In <br />short</h2>
-          <HandArrow variant="in" />
-          <ol className="hp-how-steps">
-            {IN_SHORT.map((step) => (
-              <li key={step.title}>
-                <h3 className="hp-how-title">{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          <HandArrow variant="down" />
+      <section className="wash" aria-labelledby="example-title">
+        <div className="wrap block hw-example">
+          <div className="hw-steps-col">
+            <span className="label">One real story, start to finish</span>
+            <h2 id="example-title">Five reports. <em>One</em> story.</h2>
+            <ol className="hw-steps">
+              {MAKING.map((step, index) => (
+                <li key={step.title}>
+                  <span className="hw-num" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p className="body">{step.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <figure className="hw-sample" aria-label="The example story as it appeared in Trace">
+            <div className="stack">
+              <article className="paper">
+                <span className="tag">{EXAMPLE_STORY.date} · {EXAMPLE_STORY.sources.length} sources</span>
+                <h3>{EXAMPLE_STORY.title}</h3>
+                <p className="body">{EXAMPLE_STORY.summary}</p>
+                <p className="hw-src-head">Read the original reports</p>
+                <ul className="hw-sources">
+                  {EXAMPLE_STORY.sources.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        <b>{source.name}</b>
+                        <span>{source.title}</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </figure>
         </div>
       </section>
 
-      <section className="hw-section" aria-labelledby="steps-title">
-        <div className="hw-head">
-          <p className="hw-note" aria-hidden="true">every morning</p>
-          <h2 className="hp-h2" id="steps-title">Five steps, from a hundred sources to one page</h2>
-          <p>What happens between the first headline and the brief you read.</p>
+      <section className="wrap block hw-rank" aria-labelledby="rank-title">
+        <div className="hw-rank-copy">
+          <span className="label">Then the day gets ranked</span>
+          <h2 id="rank-title">What matters goes <em>first.</em></h2>
+          <p className="lede">
+            Stories are ordered by how widely they’re covered and how much they matter, not by how clickable the headline is.
+            Popular discussions and trending GitHub projects get their own place in Pulse, ranked by engagement.
+          </p>
         </div>
-        <ol className="hw-steps">
-          {STEPS.map((step) => (
-            <li key={step.num} className="hw-step">
-              <div className="hw-num" aria-hidden="true">
-                <span className="hw-digit">{step.num}</span>
-                <span className="hw-icon"><step.icon size={26} strokeWidth={1.8} /></span>
-              </div>
-              <div className="hw-copy">
-                <p className="hp-kicker">Step {step.num}</p>
-                <h3 className="hp-h3">{step.title}</h3>
-                <p>{step.body}</p>
-              </div>
+
+        <div className="hw-ways">
+          <h3 id="ways-title" className="hw-ways-title">Then it’s waiting wherever you read</h3>
+          <ul>
+            <li>
+              <h4>Your inbox</h4>
+              <p>Trace Daily, every day at <LandingDeliveryTime />. Choose 5, 10 or 15 stories and your topics.</p>
+              <Link href="/brief/customize" className="tlink">Customize your brief</Link>
             </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="hw-cta" aria-labelledby="cta-title">
-        <h2 className="hp-h2" id="cta-title">Ready to see it in action?</h2>
-        <p>
-          The best way to understand Trace is to try it. Read today&apos;s brief and see how much you catch in about five minutes.
-        </p>
-        <div className="hp-btns">
-          <Link href="/brief" className="hp-btn hp-btn-dark">Read today&apos;s brief</Link>
-          <Link href="/feed?utm_source=site&utm_medium=how_it_works" className="hp-btn hp-btn-line">Open the feed</Link>
+            <li>
+              <h4>The feed</h4>
+              <p>Switch between Popular and Recent, follow topics and save stories for later.</p>
+              <Link href={FEED_HREF} className="tlink">Open the feed</Link>
+            </li>
+            <li>
+              <h4>A new tab</h4>
+              <p>The day’s headlines every time you open a new Chrome tab.</p>
+              <a href={CHROME_HREF} target="_blank" rel="noopener noreferrer" className="tlink">
+                Add to Chrome<span className="sr-only"> (Chrome Web Store, opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <h4>Your phone</h4>
+              <p>The same feed and archive in the Android app.</p>
+              <a href={ANDROID_HREF} className="tlink">Get it on Google Play</a>
+            </li>
+            <li>
+              <h4>Your AI agent</h4>
+              <p>Claude, ChatGPT, Cursor or Codex can read Trace through a read-only connection.</p>
+              <Link href="/agents" className="tlink">Connect your agent</Link>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section className="hp-faq" aria-labelledby="faq-title">
-        <h2 className="hp-h2" id="faq-title">How Trace works, answered</h2>
-        <div className="hp-faq-list">
-          {FAQS.map((faq) => (
-            <details key={faq.q} className="hp-faq-item">
-              <summary>{faq.q}</summary>
-              <p>{faq.a}</p>
-            </details>
-          ))}
+      <section className="wash" aria-labelledby="faq-title">
+        <div className="wrap block faq">
+          <div className="faq-side">
+            <h2 id="faq-title">Questions?</h2>
+            <p className="body">
+              Something else? <Link href="/contact" className="prose-link">Ask Tarat</Link>.
+            </p>
+          </div>
+          <div>
+            {FAQS.map((faq) => (
+              <details key={faq.q}>
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      <HpJoinBox heading="Get Trace Daily in your inbox every morning" source="how_it_works" />
+      <section className="wrap block join" id="join" aria-labelledby="join-title">
+        <div>
+          <h2 id="join-title">See it in your inbox <em>tomorrow.</em></h2>
+          <p className="body">The top tech and AI stories, grouped and summed up, in one five-minute email.</p>
+        </div>
+        <div>
+          <LandingHeroSignup
+            placement="box"
+            source="how_it_works"
+            submitLabel="Get the daily brief"
+            placeholder="Your email address"
+            showFinePrint={false}
+          />
+          <small className="fine">
+            Free every day at <LandingDeliveryTime />. Unsubscribe anytime.{" "}
+            <Link href="/terms">Terms</Link> and <Link href="/privacy-policy">privacy</Link>.
+          </small>
+        </div>
+      </section>
     </>
   );
 }

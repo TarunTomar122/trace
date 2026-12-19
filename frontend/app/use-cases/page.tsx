@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
 import { useCasesContent } from "./content";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
+import { GuideBrowse, GuideEnd, GuideGroup, GuideHero, GuideShell } from "@/components/guide-pages/GuidePage";
 
 export const metadata: Metadata = {
   title: "Trace for Every Role in Tech | Use Cases | Trace",
@@ -30,58 +28,38 @@ export const metadata: Metadata = {
 
 export default function UseCasesHubPage() {
   return (
-    <div className="landing-page landing-grid-bg min-h-screen">
-      <PublicHeader />
-      <main className="px-4 sm:px-6">
-        <section className="mx-auto max-w-6xl pt-16 pb-10 sm:pt-24 sm:pb-14">
-          <div className="max-w-3xl">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#2563eb]">Use Cases</p>
-            <h1 className="mt-4 text-[2.5rem] font-bold tracking-[-0.04em] leading-[0.95] text-[#111827] sm:text-[3.75rem]">
-              Trace for every<br className="hidden sm:block" />
-              role in tech
-            </h1>
-            <p className="mt-5 max-w-xl text-[16px] leading-[1.8] text-[#6b7280]">
-              Whether you&apos;re a founder, developer, PM, or investor — Trace adapts to how you work.
-              Pick your interests and see what a day with Trace looks like.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2 text-sm">
-              <Link href="/solutions" className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-[#6b7280] transition-colors hover:text-[#111827]">
-                Solutions
-              </Link>
-              <Link href="/compare" className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-[#6b7280] transition-colors hover:text-[#111827]">
-                Compare Tools
-              </Link>
-            </div>
-          </div>
-        </section>
+    <GuideShell>
+      <GuideHero
+        label="Use cases"
+        title={<>Trace for every <em>role</em> in tech</>}
+        lede={<>Whether you&apos;re a founder, developer, PM or investor, see what a day with Trace looks like: why it matters for the role, the routine and the features that help.</>}
+      />
 
-        <section className="mx-auto max-w-6xl pb-20">
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {useCasesContent.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/use-cases/${item.slug}`}
-                className="landing-card p-7 transition-all hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#9ca3af]">
-                  Use Case
-                </div>
-                <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#111827]">
-                  {item.title}
-                </h2>
-                <p className="mt-4 text-sm leading-7 text-[#6b7280]">
-                  {item.shortDescription}
-                </p>
-                <div className="mt-6 text-sm font-semibold text-[#2563eb]">
-                  See how →
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+      <div className="gp-wrap" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+        <GuideGroup
+          id="use-cases-list"
+          title="Pick your role"
+          text="A short routine for each, built around one daily brief."
+          items={useCasesContent.map((item) => ({
+            href: `/use-cases/${item.slug}`,
+            title: item.title,
+            text: item.shortDescription,
+          }))}
+          go="See how"
+          columns={3}
+        />
+      </div>
+
+      <GuideEnd
+        title={<>See how Trace fits <em>your day</em></>}
+        text={<>One brief, under 10 minutes, with the topics you care about first.</>}
+        actions={[
+          { href: "/feed", label: "Open today\u2019s brief", primary: true },
+          { href: "/brief#subscribe", label: "Get the daily email" },
+        ]}
+      />
+
+      <GuideBrowse current="use-cases" />
+    </GuideShell>
   );
 }

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import HpJoinBox from "@/components/HpJoinBox";
 import { comparePages } from "./content";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { COMPARE_CSS } from "@/lib/compare-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
+import {
+  GuideBrowse,
+  GuideEnd,
+  GuideGroup,
+  GuideHero,
+  GuideShell,
+  type GuideEntry,
+} from "@/components/guide-pages/GuidePage";
 
 export const metadata: Metadata = {
   title: "News Reader Alternatives And Comparison Guides | Trace",
@@ -46,73 +48,77 @@ const ALTERNATIVES = [
   { label: "Ground News alternatives", href: "/blog/ground-news-alternatives-for-tech" },
 ];
 
+const toEntry = (page: (typeof comparePages)[number]): GuideEntry => ({
+  href: `/compare/${page.slug}`,
+  title: page.comparisonTitle,
+  text: page.description,
+});
+
+// Head-to-heads with one named app or habit, then the broader "what should I use" pages.
+const HEAD_TO_HEAD = comparePages.filter((page) => page.slug.startsWith("trace-vs-")).map(toEntry);
+const BY_NEED = comparePages.filter((page) => !page.slug.startsWith("trace-vs-")).map(toEntry);
+
 export default function CompareHubPage() {
   return (
-    <div className={`hp cmp ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{COMPARE_CSS}</style>
-      <PublicHeader subscribeHref="#join" />
-      <main>
-        <div className="cmp-top">
-          <section className="cmp-hero">
-            <p className="hp-kicker">
-              Comparison Guides
-            </p>
-            <h1 className="hp-h1">
-              Better ways to follow tech news{" "}<br className="hidden sm:block" />
-              without building another reading backlog
-            </h1>
-            <p className="hp-hero-p">
-              These pages are for people comparing Trace with RSS readers, traditional news apps,
-              and other ways of keeping up. The idea is simple: less scrolling, more context.
-            </p>
-            <div className="cmp-links">
-              <Link href="/blog" className="hp-btn hp-btn-line">
-                Guides
-              </Link>
-              <Link href="/tools" className="hp-btn hp-btn-line">
-                Tools
-              </Link>
-            </div>
-            <p className="cmp-leaving">Leaving a specific app?</p>
-            <div className="cmp-links cmp-links-tight">
-              {ALTERNATIVES.map((item) => (
-                <Link key={item.href} href={item.href} className="cmp-chip">
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </section>
+    <GuideShell hasJoin>
+      <GuideHero
+        label="Comparison guides"
+        title={<>Better ways to follow <em>tech news</em></>}
+        lede="For people comparing Trace with RSS readers, news apps, read-later tools and other ways of keeping up. Each guide puts the two side by side and says who each one suits."
+      >
+        <div className="gp-hero-links">
+          <a href="#head-to-head" className="gp-link">Trace vs another app</a>
+          <a href="#by-need" className="gp-link">By what you need</a>
+          <a href="#leaving" className="gp-link">Leaving a specific app?</a>
         </div>
+      </GuideHero>
 
-        <section className="cmp-grid-wrap">
-          <div className="cmp-grid">
-            {comparePages.map((page) => (
-              <Link
-                key={page.slug}
-                href={`/compare/${page.slug}`}
-                className="cmp-card"
-              >
-                <div className="cmp-tag">
-                  Comparison
-                </div>
-                <h2 className="cmp-card-title">
-                  {page.heroTitle}
-                </h2>
-                <p className="cmp-card-text">
-                  {page.description}
-                </p>
-                <div className="cmp-more">
-                  Read guide
-                </div>
-              </Link>
-            ))}
+      <div className="gp-wrap" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+        <GuideGroup
+          id="head-to-head"
+          title="Trace vs another app"
+          text="One tool or habit at a time, compared row by row."
+          items={HEAD_TO_HEAD}
+          go="Read the comparison"
+          columns={3}
+        />
+        <GuideGroup
+          id="by-need"
+          title="By what you need"
+          text="Start from the job: an RSS replacement, AI news, a Hacker News digest."
+          items={BY_NEED}
+          go="Read the guide"
+          columns={3}
+        />
+      </div>
+
+      <section className="gp-wash" id="leaving" aria-labelledby="leaving-title">
+        <div className="gp-wrap gp-block gp-shelf">
+          <div>
+            <span className="gp-label gp-mark">On the blog</span>
+            <h2 id="leaving-title">Leaving a specific app?</h2>
+            <p>
+              Roundups of the best alternatives, Trace included. There are also a few{" "}
+              <Link href="/tools" className="gp-link">free tools</Link> for reading smarter.
+            </p>
           </div>
-        </section>
+          <ul>
+            {ALTERNATIVES.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        <HpJoinBox heading="Get Trace Daily in your inbox every morning" source="compare" />
-      </main>
-      <Footer variant="landing" />
-    </div>
+      <GuideEnd
+        title={<>Get Trace Daily in your inbox <em>every morning</em></>}
+        text="We read over 100 sources and send the day's most important tech and AI stories in one short email."
+        source="compare"
+      />
+
+      <GuideBrowse current="compare" />
+    </GuideShell>
   );
 }

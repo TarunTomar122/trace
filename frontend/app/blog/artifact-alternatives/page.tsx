@@ -105,7 +105,6 @@ export default function BlogPost() {
             <li className="text-gray-900 dark:text-white font-medium" aria-current="page">Artifact Alternatives</li>
           </ol>
         </nav>
-        <Link href="/blog" className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block">← Back to Blog</Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Comparisons</span>
@@ -248,9 +247,9 @@ export default function BlogPost() {
           <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
             <h3 className={`text-lg font-semibold text-gray-900 dark:text-white mb-3 ${spaceGrotesk.variable}`} style={{ fontFamily: "var(--font-space-grotesk)" }}>Read Next</h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/best-ai-news-apps-2026" className="text-blue-600 dark:text-blue-400 hover:underline">AI news apps: 6 compared on price and platforms →</Link></li>
-              <li><Link href="/blog/ai-news-digest-tools" className="text-blue-600 dark:text-blue-400 hover:underline">AI news digest tools compared →</Link></li>
-              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News alternatives for tech readers →</Link></li>
+              <li><Link href="/blog/best-ai-news-apps-2026" className="text-blue-600 dark:text-blue-400 hover:underline">AI news apps: 6 compared on price and platforms</Link></li>
+              <li><Link href="/blog/ai-news-digest-tools" className="text-blue-600 dark:text-blue-400 hover:underline">AI news digest tools compared</Link></li>
+              <li><Link href="/blog/google-news-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Google News alternatives for tech readers</Link></li>
             </ul>
           </div>
         </div>

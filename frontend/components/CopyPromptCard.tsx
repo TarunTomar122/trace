@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, Sparkles } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
 const AGENT_PROMPT = `Add the Trace MCP server for me.
 
@@ -13,6 +13,7 @@ Notes: the server is read-only. Machine-readable setup docs: https://www.yourtra
 
 export default function CopyPromptCard() {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   async function copy() {
     try {
@@ -22,37 +23,37 @@ export default function CopyPromptCard() {
       ta.value = AGENT_PROMPT;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
+      try {
+        if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+      } catch {
+        setCopied(false);
+        setCopyFailed(true);
+        return;
+      } finally {
+        ta.remove();
+      }
     }
+    setCopyFailed(false);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
   return (
-    <div className="rounded-[18px] bg-surface p-6 ring-1 ring-foreground/7 dark:ring-white/10 sm:p-8">
-      <p className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-        <Sparkles size={13} /> Coding agents
-      </p>
-      <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">
-        Or let your agent add Trace itself.
-      </h3>
-      <p className="mt-2 text-[14px] leading-[1.7] text-secondary">
-        Paste this into Claude Code, Codex, Cursor or Gemini CLI. It adds the server; you sign in once when it connects.
-      </p>
-      <pre
-        className="mt-5 overflow-x-auto whitespace-pre-wrap rounded-[12px] bg-[#151923] p-5 font-mono text-[12.5px] leading-[1.75]"
-        style={{ color: '#F2F5F9' }}
-      >
-        {AGENT_PROMPT}
-      </pre>
-      <button
-        onClick={copy}
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[14px] font-semibold text-background transition-opacity hover:opacity-85"
-      >
-        {copied ? <Check size={15} /> : <Copy size={15} />}
-        {copied ? 'Copied' : 'Copy prompt'}
-      </button>
+    <div className="ag-prompt">
+      <div className="ag-prompt-copy">
+        <h3>Or let your agent add Trace itself</h3>
+        <p className="body">
+          Paste this into Claude Code, Codex, Cursor or Gemini CLI. It adds the server; you sign in once when it connects.
+        </p>
+        <button type="button" onClick={copy} className="btn">
+          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy prompt'}</span>
+        </button>
+        {copyFailed && <p role="alert">Select the prompt and copy it manually.</p>}
+      </div>
+      <div className="codeblock">
+        <pre>{AGENT_PROMPT}</pre>
+      </div>
     </div>
   );
 }

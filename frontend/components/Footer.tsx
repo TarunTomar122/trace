@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { Clapperboard, ExternalLink, LineChart, Rss, Smartphone } from 'lucide-react';
-import { BUY_ME_A_COFFEE_URL, GITHUB_REPO_URL } from '@/lib/site-links';
+import Link from 'next/link';
 import { displaySerif } from '@/lib/home-fonts';
+import { footerColumns, type FooterLink } from '@/components/site-nav';
 
 type DirectoryBadge = {
   name: string;
@@ -10,79 +9,87 @@ type DirectoryBadge = {
   imageSrc?: string;
 };
 
-function DirectoryBadgeMarquee({ badges }: { badges: DirectoryBadge[] }) {
-  if (badges.length === 0) return null;
+const FOOTER_CSS = `
+.trace-site-footer{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.trace-site-footer a:focus-visible{outline:3px solid #8fa5fa;outline-offset:3px;border-radius:4px}
+`;
 
-  return (
-    <div aria-label="Trace directory listings" className="mx-auto mt-6 max-w-[1180px] overflow-hidden">
-      <div className="flex w-max animate-[trace-directory-marquee_28s_linear_infinite] items-center gap-2 hover:[animation-play-state:paused] motion-reduce:animate-none">
-        {[...badges, ...badges].map((badge, index) => (
-          <a key={`${badge.name}-${index}`} href={badge.href} target="_blank" rel="noopener noreferrer" className="flex h-11 shrink-0 items-center rounded-full bg-surface-secondary px-3 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-secondary hover:text-foreground md:h-7">
-            {badge.imageSrc ? <img src={badge.imageSrc} alt={badge.name} className="h-4 w-auto opacity-65 grayscale" /> : badge.name}
-          </a>
-        ))}
-      </div>
-    </div>
-  );
+const LINK = 'inline-flex min-h-11 items-center text-[#535663] transition-colors hover:text-[#121317] md:min-h-8';
+
+function FooterItem({ link }: { link: FooterLink }) {
+  if (link.external) {
+    return (
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+        {link.label}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+  // Full page loads: the feed app, the RSS file and the affiliate redirect.
+  if (link.document) return <a href={link.href} className={LINK}>{link.label}</a>;
+  return <Link href={link.href} className={LINK}>{link.label}</Link>;
 }
 
-export default function Footer(props: { variant?: 'default' | 'landing'; directoryBadges?: DirectoryBadge[]; stocksBrewMedium?: string } = {}) {
-  const dark = props.variant === 'landing';
-  // Dark (site pages): the header's serif wordmark and a lavender tint from the site palette.
-  const heading = dark ? 'mb-5 text-[12px] font-semibold text-[#aab6f0]' : 'mb-5 text-[12px] font-semibold text-foreground';
-  const link = dark ? 'text-[#93a5b1] hover:text-white' : 'text-secondary hover:text-foreground';
+/**
+ * The public site's footer, shared by the landing and every content page.
+ * `variant` is kept for existing callers; both values now render the same
+ * light editorial footer. `--footer-bg` / `--footer-line` still override the
+ * background and top rule for pages that end on white.
+ */
+export default function Footer(
+  props: { variant?: 'default' | 'landing'; directoryBadges?: DirectoryBadge[]; stocksBrewMedium?: string } = {},
+) {
+  const columns = footerColumns(props.stocksBrewMedium || 'footer');
   return (
-    <footer data-variant={props.variant ?? 'default'} className={`${dark ? displaySerif.variable : ''} px-5 py-14 sm:px-8 sm:py-20 ${dark ? 'rounded-t-[32px] text-white' : 'border-t border-[var(--footer-line,#eff3f4)] text-[#0f1419]'}`} style={{ backgroundColor: dark ? '#0c1216' : 'var(--footer-bg, #ffffff)' }}>
-      <div className="mx-auto max-w-[1180px]">
-        <div className="grid grid-cols-2 gap-12 md:grid-cols-4 md:gap-8">
+    <footer
+      data-variant={props.variant ?? 'default'}
+      className={`trace-site-footer ${displaySerif.variable} border-t border-[var(--footer-line,#e7e8ec)] bg-[var(--footer-bg,#f8f8f6)] leading-[1.5] text-[#121317]`}
+    >
+      <style>{FOOTER_CSS}</style>
+      <div className="mx-auto w-full max-w-[1320px] px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))] md:gap-x-8">
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="inline-flex min-h-11 items-center gap-3">
-              {dark && <span className="font-[family-name:var(--font-hp-serif)] text-[26px] font-bold leading-none text-white">Trace</span>}
-              <Image src="/trace.webp" width={28} height={28} alt="" className={`h-7 w-7 ${dark ? 'rounded-lg bg-white p-1' : ''}`} />
+            <Link href="/" aria-label="Trace home" className="inline-flex items-center gap-2 text-[#121317]">
+              <span aria-hidden="true" className="font-[family-name:var(--font-hp-serif)] text-[31px] font-bold leading-none tracking-[-0.03em]">
+                Trace
+              </span>
+              <Image src="/trace.webp" width={28} height={28} alt="" className="h-7 w-7" />
             </Link>
-            <p className={`mt-5 max-w-[280px] text-pretty text-[15px] leading-[1.65] ${dark ? 'text-[#93a5b1]' : 'text-secondary'}`}>The fastest way to catch up on tech and AI news.</p>
+            <p className="mt-4 max-w-[290px] text-pretty text-[15px] leading-[1.6] text-[#535663]">
+              The fastest way to catch up on tech and AI news.
+            </p>
           </div>
 
-          <nav aria-label="Explore" className="space-y-3 text-[14px]">
-            <p className={heading}>Explore</p>
-            <Link href="/brief" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Trace Daily</Link>
-            <a href="/feed" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Feed</a>
-            <Link href="/how-it-works" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>How it works</Link>
-            <Link href="/agents" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Agents</Link>
-            {GITHUB_REPO_URL && (
-              <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Open source</a>
-            )}
-            <a href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Buy me a coffee</a>
-          </nav>
-
-          <nav aria-label="Learn" className="space-y-3 text-[14px]">
-            <p className={heading}>Learn</p>
-            <Link href="/blog" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Guides</Link>
-            <Link href="/resources" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Resources</Link>
-            <Link href="/compare" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Compare</Link>
-            <Link href="/newsletters" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Newsletter reviews</Link>
-            <a href="/rss.xml" className={`inline-flex min-h-11 items-center gap-1.5 md:min-h-0 ${link}`}><Rss size={13} />RSS</a>
-          </nav>
-
-          <nav aria-label="More" className="col-span-2 grid grid-cols-2 gap-x-5 gap-y-3 text-[14px] md:col-span-1 md:block md:space-y-3">
-            {/* Two columns on phones: the heading spans both so it sits above them. */}
-            <p className={`col-span-2 ${heading}`}>More</p>
-            <a href="/api/affiliate/outbound?target=android_app&next=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Donline.yourtrace.app" className={`inline-flex min-h-11 items-center gap-1.5 md:min-h-0 ${link}`}><Smartphone size={13} />Android app</a>
-            <a href={`https://stocksbrew.online/?utm_source=trace&utm_medium=${encodeURIComponent(props.stocksBrewMedium || 'footer')}`} target="_blank" rel="noopener noreferrer" className={`flex min-h-11 items-center gap-1.5 md:min-h-0 ${link}`}><LineChart size={13} strokeWidth={1.8} />StocksBrew <ExternalLink size={11} /></a>
-            <a href={`https://promptcut.pro/?utm_source=trace&utm_medium=${encodeURIComponent(props.stocksBrewMedium || 'footer')}`} target="_blank" rel="noopener noreferrer" className={`flex min-h-11 items-center gap-1.5 md:min-h-0 ${link}`}><Clapperboard size={13} strokeWidth={1.8} />Promptcut <ExternalLink size={11} /></a>
-            <Link href="/about" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>About</Link>
-            <Link href="/privacy-policy" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Privacy</Link>
-            <Link href="/terms" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Terms</Link>
-            <Link href="/contact" className={`flex min-h-11 items-center md:min-h-0 ${link}`}>Contact</Link>
-          </nav>
+          {columns.map(({ heading, links }) => (
+            <nav key={heading} aria-label={heading} className="text-[14px]">
+              <p className="mb-2 text-[13px] font-semibold text-[#121317]">{heading}</p>
+              <ul className="grid">
+                {links.map((link) => (
+                  <li key={link.label}><FooterItem link={link} /></li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className={`mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-[12px] ${dark ? 'border-white/10 text-[#7b8d99]' : 'border-[#eff3f4] text-secondary'}`}>
+        {props.directoryBadges && props.directoryBadges.length > 0 && (
+          <ul aria-label="Trace directory listings" className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {props.directoryBadges.map((badge) => (
+              <li key={badge.name}>
+                <a href={badge.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center opacity-60 grayscale transition-opacity hover:opacity-100 md:min-h-8">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- third-party badge art of unknown size */}
+                  {badge.imageSrc ? <img src={badge.imageSrc} alt={badge.name} className="h-5 w-auto" /> : <span className="text-[13px] text-[#535663]">{badge.name}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[13px] text-[#6b6e7a]">
           <p>© 2026 Trace</p>
           <p>Over a hundred sources, caught up in minutes.</p>
         </div>
       </div>
-      {props.directoryBadges && <DirectoryBadgeMarquee badges={props.directoryBadges} />}
     </footer>
   );
 }

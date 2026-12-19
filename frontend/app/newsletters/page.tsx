@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import HpJoinBox from "@/components/HpJoinBox";
 import { newslettersContent } from "./content";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { NEWSLETTERS_CSS } from "@/lib/newsletters-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
+import { GuideBrowse, GuideEnd, GuideGroup, GuideHero, GuideShell } from "@/components/guide-pages/GuidePage";
 
 export const metadata: Metadata = {
   title: "Tech Newsletter Reviews & Comparisons | Trace",
@@ -32,73 +26,57 @@ export const metadata: Metadata = {
   },
 };
 
+const byFrequency = (frequency: string) =>
+  newslettersContent
+    .filter((item) => item.frequency === frequency)
+    .map((item) => ({
+      href: `/newsletters/${item.slug}`,
+      title: item.name,
+      text: item.description,
+      tag: item.frequency,
+      meta: item.topics.join(", "),
+    }));
+
+// Daily first, then weekly; anything else (should the content add it) last.
+const FREQUENCIES = [...new Set(["Daily", "Weekly", ...newslettersContent.map((item) => item.frequency)])].filter(
+  (frequency) => newslettersContent.some((item) => item.frequency === frequency),
+);
+
 export default function NewslettersHubPage() {
   return (
-    <div className={`hp nl ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{NEWSLETTERS_CSS}</style>
-      <PublicHeader subscribeHref="#join" />
-      <main>
-        <div className="nl-top">
-          <section className="nl-hero">
-            <p className="hp-kicker">Newsletter reviews</p>
-            <h1 className="hp-h1">
-              Tech newsletters,{" "}<br className="hidden sm:block" />
-              with pros and cons
-            </h1>
-            <p className="hp-hero-p">
-              These pages say what each popular tech newsletter covers, how often it
-              arrives, and its pros and cons, so you can decide whether it fits your inbox.
-            </p>
-            <div className="hp-btns">
-              <Link href="/compare" className="hp-btn hp-btn-line">
-                Compare Tools
-              </Link>
-              <Link href="/solutions" className="hp-btn hp-btn-line">
-                Solutions
-              </Link>
-            </div>
-          </section>
+    <GuideShell hasJoin>
+      <GuideHero
+        label="Newsletter reviews"
+        title={<>Tech newsletters, with <em>pros and cons</em></>}
+        lede="What each popular tech newsletter covers, how often it arrives, and its pros and cons, so you can decide whether it fits your inbox."
+      >
+        <div className="gp-hero-links">
+          {FREQUENCIES.map((frequency) => (
+            <a key={frequency} href={`#${frequency.toLowerCase()}`} className="gp-link">{frequency} newsletters</a>
+          ))}
         </div>
+      </GuideHero>
 
-        <section className="nl-grid-wrap">
-          <div className="nl-grid">
-            {newslettersContent.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/newsletters/${item.slug}`}
-                className="nl-card"
-              >
-                <div className="nl-card-top">
-                  <span className="nl-tag">Review</span>
-                </div>
-                <h2 className="nl-card-title">
-                  {item.name}
-                </h2>
-                <p className="nl-card-text">
-                  {item.description}
-                </p>
-                <div className="nl-chips">
-                  <span className="nl-chip nl-chip-freq">
-                    {item.frequency}
-                  </span>
-                  {item.topics.slice(0, 2).map((t) => (
-                    <span key={t} className="nl-chip">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="nl-more">
-                  Read review
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+      <div className="gp-wrap" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+        {FREQUENCIES.map((frequency) => (
+          <GuideGroup
+            key={frequency}
+            id={frequency.toLowerCase()}
+            title={`${frequency} newsletters`}
+            items={byFrequency(frequency)}
+            go="Read the review"
+            columns={3}
+          />
+        ))}
+      </div>
 
-        <HpJoinBox heading="Get Trace Daily in your inbox every morning" source="newsletters" />
-      </main>
-      <Footer variant="landing" />
-    </div>
+      <GuideEnd
+        title={<>Get Trace Daily in your inbox <em>every morning</em></>}
+        text="Trace is a free daily brief of tech and AI news from 100+ sources. Coverage of the same event becomes one story, with links to each original report."
+        source="newsletters"
+      />
+
+      <GuideBrowse current="newsletters" />
+    </GuideShell>
   );
 }

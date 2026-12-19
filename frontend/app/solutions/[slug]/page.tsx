@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
 import { solutionsContent } from "../content";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE, metadataTitle } from "@/lib/seo";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
+import {
+  GuideBrowse,
+  GuideEnd,
+  GuideGroup,
+  GuideHero,
+  GuideRow,
+  GuideShell,
+  nextInOrder,
+} from "@/components/guide-pages/GuidePage";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -71,108 +78,64 @@ export default async function SolutionDetailPage({ params }: PageProps) {
     },
   };
 
+  const goal = page.title[0].toLowerCase() + page.title.slice(1);
+  const related = nextInOrder(solutionsContent, page.slug);
+
   return (
-    <div className="landing-page landing-grid-bg min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <PublicHeader />
-      <main className="px-4 sm:px-6">
-        <article className="mx-auto max-w-5xl pt-16 pb-20 sm:pt-24">
-          <div className="max-w-3xl">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#9ca3af]">
-              <Link href="/solutions" className="transition-colors hover:text-[#6b7280]">
-                Solutions
-              </Link>
-              {" /"}
-            </p>
-            <h1 className="mt-4 text-[2.5rem] font-bold tracking-[-0.04em] leading-[0.95] text-[#111827] sm:text-[3.25rem]">
-              {page.title}
-            </h1>
-            <p className="mt-5 text-[16px] leading-[1.8] text-[#6b7280] sm:text-[17px]">
-              {page.shortDescription}
-            </p>
+    <GuideShell detail jsonLd={[jsonLd]}>
+      <article>
+        <GuideHero
+          crumbs={[{ label: "Solutions", href: "/solutions" }]}
+          label="Solution"
+          title={page.title}
+          lede={page.shortDescription}
+        />
+
+        <div className="gp-wrap gp-prose" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+          <GuideRow id="problem-title" title="The problem">
+            <p>{page.painPoint}</p>
+          </GuideRow>
+          <GuideRow id="who-title" title="Who feels this">
+            <p>{page.whoItsFor}</p>
+          </GuideRow>
+          <GuideRow id="help-title" title={<>How Trace <em>helps</em></>}>
+            <p>{page.howTraceHelps}</p>
+          </GuideRow>
+        </div>
+
+        <section className="gp-wash" aria-label="Get started">
+          <GuideEnd
+            title={`Ready to ${goal}?`}
+            text={<>Open today&apos;s brief and see how Trace cuts through the noise. One brief, under 10 minutes, and you&apos;re caught up.</>}
+            actions={[
+              { href: "/feed", label: "Open today\u2019s brief", primary: true },
+              { href: "/brief#subscribe", label: "Get the daily email" },
+            ]}
+          />
+        </section>
+
+        <section className="gp-wrap gp-block" aria-label="More solutions">
+          <GuideGroup
+            id="related-title"
+            title="More solutions"
+            items={related.map((item) => ({
+              href: `/solutions/${item.slug}`,
+              title: item.title,
+              text: item.shortDescription,
+            }))}
+            go="See how"
+            columns={3}
+          />
+          <div className="gp-hero-links">
+            <Link href="/solutions" className="gp-link">All solutions</Link>
+            <Link href="/compare" className="gp-link">Compare tools</Link>
+            <Link href="/blog" className="gp-link">Read the blog</Link>
+            <a href="/feed" className="gp-link">Get started</a>
           </div>
+        </section>
+      </article>
 
-          <section className="mt-10">
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">The Problem</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
-                  {page.painPoint}
-                </p>
-              </div>
-
-              <div className="landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">Who Feels This</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
-                  {page.whoItsFor}
-                </p>
-              </div>
-
-              <div className="md:col-span-2 landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">How Trace Helps</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
-                  {page.howTraceHelps}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="mt-10 rounded-[1.5rem] bg-[#111827] p-8 text-white">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Ready to fix{" "}
-              {page.title.toLowerCase().startsWith("stop")
-                ? page.title.slice(5).toLowerCase()
-                : page.title.toLowerCase()}
-              ?
-            </h2>
-            <p className="mt-3 text-white/60 max-w-2xl">
-              Open today&apos;s brief and see how Trace cuts through the noise.
-              One brief, under 10 minutes, and you&apos;re caught up.
-            </p>
-            <Link
-              href="/feed"
-              className="mt-5 inline-block rounded-full bg-[#2563eb] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]"
-              style={{ boxShadow: "0 10px 24px rgba(37, 99, 235, 0.22)" }}
-            >
-              Open today&apos;s brief →
-            </Link>
-          </section>
-
-          <section className="mt-8">
-            <p className="text-sm text-[#6b7280] mb-3">Explore more:</p>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/solutions"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                ← All Solutions
-              </Link>
-              <Link
-                href="/compare"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Compare Tools
-              </Link>
-              <Link
-                href="/blog"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Read the Blog
-              </Link>
-              <Link
-                href="/feed"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Get Started
-              </Link>
-            </div>
-          </section>
-        </article>
-      </main>
-      <Footer />
-    </div>
+      <GuideBrowse current="solutions" />
+    </GuideShell>
   );
 }

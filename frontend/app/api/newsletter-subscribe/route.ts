@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
     const { email, source: rawSource } = body;
     // Where the signup came from, so the dashboard can credit the public
-    // /brief and /featured pages, the blog and the feed's corner card. Allowlisted: this is an anonymous endpoint.
+    // /brief and /featured pages, the blog and the feed's Trace Daily form (rail and inline). Allowlisted: this is an anonymous endpoint.
     const SOURCES = ['daily_page', 'featured_page', 'blog', 'feed_prompt'];
     const source = typeof rawSource === 'string' && SOURCES.includes(rawSource) ? rawSource : 'landing_page';
 

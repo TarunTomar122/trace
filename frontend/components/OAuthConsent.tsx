@@ -5,7 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import type { AuthorizationRequest, ConsentClient, NewsletterState } from '@/lib/oauth-authorize';
+import { HOME_FONT_VARS } from '@/lib/home-fonts';
 import { TRACE_MCP_URL } from '@/lib/oauth-config';
+import { TRACE_FORM_PAGE_CSS } from '@/lib/trace-form-page-css';
 
 type ConsentInfo = { email: string | null; newsletter: NewsletterState; profileReady: boolean };
 
@@ -31,11 +33,11 @@ function requestBody(request: AuthorizationRequest, decision: 'allow' | 'deny', 
 
 export function OAuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="oa">
-      <style>{css}</style>
-      <div className="oa-card">
-        <Link href="/" aria-label="Trace home" className="oa-logo">
-          <Image src="/trace.webp" width={32} height={32} alt="" priority />
+    <main className={`tp oa ${HOME_FONT_VARS}`}>
+      <style>{TRACE_FORM_PAGE_CSS + css}</style>
+      <div className="tp-card">
+        <Link href="/" aria-label="Trace home" className="tp-logo">
+          <Image src="/trace.webp" width={26} height={26} alt="" priority />
           <span>Trace</span>
         </Link>
         {children}
@@ -47,11 +49,11 @@ export function OAuthShell({ children }: { children: ReactNode }) {
 export function OAuthProblem({ message, returnTo }: { message: string; returnTo?: { href: string; destination: string } }) {
   return (
     <OAuthShell>
-      <p className="oa-kicker">Connect an agent</p>
-      <h1 className="oa-title">This sign-in link doesn&apos;t work.</h1>
-      <p className="oa-sub" role="alert">{message}</p>
-      {returnTo ? <a className="oa-secondary oa-return" href={returnTo.href}>Return to {returnTo.destination}</a> : null}
-      <p className="oa-fine">Remove Trace from your app and add <code>{TRACE_MCP_URL}</code> again. Setup steps for each app are on <Link href="/agents">yourtrace.online/agents</Link>.</p>
+      <p className="tp-label">Connect an agent</p>
+      <h1 className="tp-title">This sign-in link doesn&apos;t work.</h1>
+      <p className="tp-sub" role="alert">{message}</p>
+      {returnTo ? <a className="tp-secondary oa-return" href={returnTo.href}>Return to {returnTo.destination}</a> : null}
+      <p className="tp-fine">Remove Trace from your app and add <code>{TRACE_MCP_URL}</code> again. Setup steps for each app are on <Link href="/agents">yourtrace.online/agents</Link>.</p>
     </OAuthShell>
   );
 }
@@ -129,9 +131,9 @@ export default function OAuthConsent({ request, client }: { request: Authorizati
   if (done) {
     return (
       <OAuthShell>
-        <p className="oa-kicker">{done === 'allowed' ? 'Connected' : 'Cancelled'}</p>
-        <h1 className="oa-title">{done === 'allowed' ? `Sending you back to ${client.destination}…` : 'Nothing was shared.'}</h1>
-        <p className="oa-sub">
+        <p className="tp-label">{done === 'allowed' ? 'Connected' : 'Cancelled'}</p>
+        <h1 className="tp-title">{done === 'allowed' ? `Sending you back to ${client.destination}…` : 'Nothing was shared.'}</h1>
+        <p className="tp-sub">
           {done === 'allowed'
             ? `${client.name} can now read your Trace brief. Close this tab once your app says it's connected.`
             : `You told ${client.name} no. You can close this tab.`}
@@ -145,9 +147,9 @@ export default function OAuthConsent({ request, client }: { request: Authorizati
 
   return (
     <OAuthShell>
-      <p className="oa-kicker">Connect an agent</p>
-      <h1 className="oa-title">{client.name} wants to read your Trace brief.</h1>
-      <p className="oa-sub">
+      <p className="tp-label">Connect an agent</p>
+      <h1 className="tp-title">{client.name} wants to read your Trace brief.</h1>
+      <p className="tp-sub">
         {client.verifiedHost
           ? <>Verified app from <strong>{client.verifiedHost}</strong>. </>
           : <>The app chose the name &ldquo;{client.name}&rdquo;; Trace can&apos;t verify it. </>}
@@ -163,90 +165,58 @@ export default function OAuthConsent({ request, client }: { request: Authorizati
       </ul>
 
       {newsletter === 'will_subscribe' ? (
-        <label className="oa-email oa-optin">
+        <label className="tp-check oa-email">
           <input type="checkbox" checked={wantsEmail} onChange={(event) => setWantsEmail(event.target.checked)} disabled={busy !== null} />
           <span>Also send me Trace Daily by email. Unsubscribe any time; your agent keeps access either way.</span>
         </label>
       ) : (
-        <p className={`oa-email${newsletter === 'unsubscribed' ? ' muted' : ''}`}>{NEWSLETTER_COPY[newsletter]}</p>
+        <p className={`tp-panel oa-email${newsletter === 'unsubscribed' ? ' muted' : ''}`}>{NEWSLETTER_COPY[newsletter]}</p>
       )}
 
-      {error ? <p className="oa-error" role="alert">{error}</p> : null}
+      {error ? <p className="tp-error" role="alert">{error}</p> : null}
 
       {loading ? (
-        <p className="oa-fine">Checking your sign-in…</p>
+        <p className="tp-fine">Checking your sign-in…</p>
       ) : !user ? (
         <>
-          <button type="button" className="oa-primary" onClick={() => void signIn()} disabled={busy !== null}>
+          <button type="button" className="tp-primary" onClick={() => void signIn()} disabled={busy !== null}>
             {busy === 'signin' ? 'Opening Google…' : 'Sign in with Google to continue'}
           </button>
-          <button type="button" className="oa-secondary" onClick={() => void decide('deny')} disabled={busy !== null}>Cancel</button>
-          <p className="oa-fine">New to Trace? Signing in creates your free account.</p>
+          <button type="button" className="tp-secondary" onClick={() => void decide('deny')} disabled={busy !== null}>Cancel</button>
+          <p className="tp-fine">New to Trace? Signing in creates your free account.</p>
         </>
       ) : (
         <>
           <p className="oa-account">
             Signed in as <strong>{info?.email || user.email || 'your Google account'}</strong>
-            <button type="button" className="oa-link" onClick={() => void switchAccount()} disabled={busy !== null}>Use another account</button>
+            <button type="button" className="tp-link" onClick={() => void switchAccount()} disabled={busy !== null}>Use another account</button>
           </p>
-          <button type="button" className="oa-primary" onClick={() => void decide('allow')} disabled={!ready || busy !== null}>
+          <button type="button" className="tp-primary" onClick={() => void decide('allow')} disabled={!ready || busy !== null}>
             {busy === 'allow' ? 'Connecting…' : ready ? 'Allow' : 'Finishing sign-in…'}
           </button>
-          <button type="button" className="oa-secondary" onClick={() => void decide('deny')} disabled={busy !== null}>Cancel</button>
+          <button type="button" className="tp-secondary" onClick={() => void decide('deny')} disabled={busy !== null}>Cancel</button>
         </>
       )}
 
-      <p className="oa-fine">Read-only. Disconnect any time by removing Trace from {client.name}. <Link href="/privacy-policy">Privacy</Link></p>
+      <p className="tp-fine">Read-only. Disconnect any time by removing Trace from {client.name}. <Link href="/privacy-policy">Privacy</Link></p>
     </OAuthShell>
   );
 }
 
+/** Consent-specific additions to TRACE_FORM_PAGE_CSS; scoped to `.tp.oa`. */
 const css = `
-.oa {
-  min-height: 100vh; background: #fff; color: #0f1419;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-  display: flex; justify-content: center; padding: 48px 16px 64px;
-}
-.oa-card { width: 100%; max-width: 480px; }
-.oa-logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 36px; color: #0f1419; text-decoration: none; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-.oa-logo img { height: 32px; width: 32px; }
-.oa-kicker { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #1d9bf0; }
-.oa-title { margin: 0 0 10px; font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; overflow-wrap: anywhere; }
-.oa-sub { margin: 0 0 24px; font-size: 15.5px; line-height: 1.6; color: #536471; overflow-wrap: anywhere; }
-.oa-sub strong { color: #0f1419; }
-.oa-warn { margin: -10px 0 22px; padding: 12px 14px; border-radius: 14px; background: #fff8e6; border: 1px solid #f5dfa0; font-size: 13.5px; line-height: 1.5; color: #5c4400; }
-.oa-perms { list-style: none; margin: 0 0 18px; padding: 16px; border: 1px solid #eff3f4; border-radius: 16px; display: grid; gap: 10px; }
-.oa-perms li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.45; color: #0f1419; }
-.oa-yes, .oa-no { flex-shrink: 0; width: 20px; font-weight: 800; text-align: center; }
-.oa-yes { color: #00ba7c; }
-.oa-no { color: #71767b; }
-.oa-email { margin: 0 0 22px; padding: 14px 16px; border-radius: 16px; border: 1px solid #cfe8fb; background: #f0f9ff; font-size: 14px; line-height: 1.5; color: #0f1419; }
-.oa-email.muted { border-color: #eff3f4; background: #f7f9f9; color: #536471; }
-.oa-return { display: block; text-align: center; text-decoration: none; margin-bottom: 14px; }
-.oa-optin { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.oa-optin input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: #1d9bf0; }
-.oa-account { margin: 0 0 14px; font-size: 14px; color: #536471; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; overflow-wrap: anywhere; }
-.oa-account strong { color: #0f1419; }
-.oa-link { border: none; background: none; padding: 0; color: #1d9bf0; font: inherit; font-weight: 600; cursor: pointer; }
-.oa-link:hover { text-decoration: underline; }
-.oa-primary {
-  width: 100%; min-height: 50px; border: none; border-radius: 9999px;
-  background: #1d9bf0; color: #fff; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
-}
-.oa-primary:hover { background: #1a8cd8; }
-.oa-primary:disabled { opacity: 0.6; cursor: default; }
-.oa-secondary {
-  width: 100%; margin-top: 10px; min-height: 46px; border: 1px solid #cfd9de; border-radius: 9999px;
-  background: #fff; color: #0f1419; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer;
-}
-.oa-secondary:hover { background: #f7f9f9; }
-.oa-secondary:disabled { opacity: 0.6; cursor: default; }
-.oa-error { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #f4212e; }
-.oa-fine { margin: 18px 0 0; font-size: 13px; line-height: 1.55; color: #71767b; overflow-wrap: anywhere; }
-.oa-fine a { color: #536471; text-decoration: underline; }
-.oa-fine code { font-size: 12px; background: #f7f9f9; padding: 2px 5px; border-radius: 6px; }
-@media (max-width: 687px) {
-  .oa { padding: 28px 16px calc(32px + env(safe-area-inset-bottom)); }
-  .oa-logo { margin-bottom: 28px; }
-}
+.tp.oa .tp-sub{margin-bottom:24px}
+.tp.oa .oa-warn{margin:-8px 0 22px;padding:12px 14px;border-radius:10px;background:#fff7e0;color:#5c4400;font-size:14px;line-height:1.5}
+.tp.oa .oa-perms{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px}
+.tp.oa .oa-perms li{display:flex;gap:12px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.tp.oa .oa-yes,.tp.oa .oa-no{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;line-height:1}
+.tp.oa .oa-yes{background:var(--tint);color:var(--blue)}
+.tp.oa .oa-no{background:#f1f1f4;color:var(--faint)}
+.tp.oa .oa-email{margin:0 0 22px}
+.tp.oa .oa-email.muted{background:#f6f6f8;color:var(--dim)}
+.tp.oa .tp-check span{color:var(--ink);font-size:15px}
+.tp.oa .oa-return{margin:0 0 4px}
+.tp.oa .oa-account{margin:0 0 14px;font-size:15px;color:var(--dim);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;overflow-wrap:anywhere}
+.tp.oa .oa-account strong{color:var(--ink);font-weight:600}
+.tp.oa .oa-account .tp-link{font-size:14px}
 `;

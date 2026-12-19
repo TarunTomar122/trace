@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import type React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Clock, Calendar } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import { BlogEmailCard, InlineTraceCTA, StickyBlogBar } from "@/components/BlogCTA";
+import EditorialArticleShell from "@/components/EditorialArticleShell";
+import { BlogEmailCard, InlineTraceCTA } from "@/components/BlogCTA";
 import { ArticleImage } from "@/components/ArticleImage";
 import { blogPosts } from "../content";
 import { standaloneBlogPosts } from "../standalone-content";
+import { blogCategory, isoDay, type BlogListPost } from "../categories";
+import PostList from "../PostList";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
 import {
   DEFAULT_OG_IMAGE,
@@ -20,9 +20,6 @@ import {
   metadataTitle,
   SITE_BASE_URL,
 } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { BLOG_CSS } from "@/lib/blog-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
 
 type PageProps = {
   params: Promise<{
@@ -169,7 +166,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   };
 
   // relatedSlugs can name standalone posts too (e.g. best-ai-news-apps-2026).
-  const relatedPosts: Array<{ slug: string; tag: string; title: string; excerpt: string }> = (
+  const relatedPosts: BlogListPost[] = (
     post.relatedSlugs?.length
       ? post.relatedSlugs
           .map((slug) =>
@@ -187,10 +184,14 @@ export default async function BlogPostPage({ params }: PageProps) {
   // The email ask follows the intro; the feed pitch waits until mid-article so the two don't stack.
   const feedCtaIndex = Math.max(1, Math.floor(post.sections.length / 2));
 
+  const category = blogCategory(post.category);
+  const shownDate = post.updated && post.updated !== post.date ? post.updated : post.date;
+  const headings = post.sections
+    .map((section) => section.heading)
+    .filter((heading): heading is string => Boolean(heading));
+
   return (
-    <div className={`hp bl ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{BLOG_CSS}</style>
+    <EditorialArticleShell bare>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -205,60 +206,57 @@ export default async function BlogPostPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(post.faqs)) }}
         />
       )}
-      <PublicHeader />
 
-      <main>
-        <article className="bl-art">
-          <Link href="/blog" className="bl-back">
-            <ArrowLeft size={14} aria-hidden="true" />
-            Blog
-          </Link>
+      <article className="tb-article">
+        <header className="tb-col">
+          <nav aria-label="Breadcrumb" className="tb-crumbs">
+            <ol>
+              <li><Link href="/blog">Blog</Link></li>
+              {category && (
+                <li><Link href={`/blog/category/${category.key}`}>{category.label}</Link></li>
+              )}
+            </ol>
+          </nav>
 
-          <header className="bl-art-head">
-            <p className="bl-tag">{post.tag}</p>
-            <h1 className="bl-title">{post.title}</h1>
-            <p className="bl-deck">{post.subtitle}</p>
-            <div className="bl-byline">
-              <span><Link href="/about">{post.author}</Link></span>
+          <div className="tb-art-head">
+            <p className="tb-tag">{post.tag}</p>
+            <h1 className="tb-title">{post.title}</h1>
+            <p className="tb-art-deck">{post.subtitle}</p>
+            <p className="tb-byline">
+              <span>By <Link href="/about">{post.author}</Link></span>
+              <span>{post.readTime}</span>
               <span>
-                <Clock size={14} aria-hidden="true" />
-                {post.readTime}
+                {shownDate !== post.date ? "Updated " : ""}
+                <time dateTime={isoDay(shownDate)}>{shownDate}</time>
               </span>
-              <span>
-                <Calendar size={14} aria-hidden="true" />
-                {post.updated && post.updated !== post.date ? `Updated ${post.updated}` : post.date}
-              </span>
-            </div>
-          </header>
-
-          <div className="bl-hero-img">
-            <ArticleImage
-              thumbnail={post.image}
-              title={post.title}
-              alt={post.title}
-              className="bl-img"
-            />
+            </p>
           </div>
+        </header>
 
-          {post.sections.filter((section) => section.heading).length > 2 && (
-            <nav aria-label="Table of contents" className="bl-toc">
-              <p className="bl-toc-title">In this guide</p>
+        <div className="tb-hero">
+          <ArticleImage
+            thumbnail={post.image}
+            title={post.title}
+            alt={post.title}
+            className="tb-img"
+          />
+        </div>
+
+        <div className="tb-col">
+          {headings.length > 2 && (
+            <nav aria-labelledby="toc-title" className="tb-toc">
+              <p id="toc-title" className="tb-label">In this guide</p>
               <ol>
-                {post.sections
-                  .filter((section): section is typeof section & { heading: string } => Boolean(section.heading))
-                  .map((section, index) => (
-                    <li key={section.heading}>
-                      <a href={`#${headingId(section.heading)}`}>
-                        {index + 1}. {section.heading}
-                      </a>
-                    </li>
-                  ))}
+                {headings.map((heading) => (
+                  <li key={heading}>
+                    <a href={`#${headingId(heading)}`}>{heading}</a>
+                  </li>
+                ))}
               </ol>
             </nav>
           )}
 
-          {/* Content */}
-          <div className="bl-prose">
+          <div className="tb-prose">
             {post.sections.map((section, index) => (
               <section key={`${post.slug}-section-${index}`}>
                 {section.heading && <h2 id={headingId(section.heading)}>{section.heading}</h2>}
@@ -290,81 +288,65 @@ export default async function BlogPostPage({ params }: PageProps) {
             ))}
           </div>
 
-          {/* Sources */}
-          {post.sources.length > 0 && (
-            <section className="bl-aux">
-              <h2 className="bl-aux-title">Sources &amp; further reading</h2>
-              <div className="bl-sources">
-                {post.sources.map((source) => (
-                  <a
-                    key={source.url}
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bl-source"
-                  >
-                    <ExternalLink size={14} aria-hidden="true" />
-                    <span>
-                      {source.title}
-                      {source.publisher ? <span className="bl-source-pub"> · {source.publisher}</span> : ""}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
-
           {post.faqs && post.faqs.length > 0 && (
-            <section className="bl-aux">
-              <h2 className="bl-aux-title">FAQ</h2>
-              <div className="bl-faq">
+            <section className="tb-aux" aria-labelledby="faq-title">
+              <h2 id="faq-title" className="tb-aux-title">FAQ</h2>
+              <div className="tb-faq">
                 {post.faqs.map((faq) => (
                   <div key={faq.question}>
-                    <h3 className="bl-faq-q">{faq.question}</h3>
-                    <p className="bl-faq-a">{faq.answer}</p>
+                    <h3 className="tb-faq-q">{faq.question}</h3>
+                    <p className="tb-faq-a">{faq.answer}</p>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* CTA: the daily email, with the feed link underneath */}
-          <BlogEmailCard slug={post.slug} placement="end" />
-
-          {/* Related posts */}
-          {relatedPosts.length > 0 && (
-            <section className="bl-aux">
-              <h2 className="bl-aux-title">Related articles</h2>
-              <div className="bl-related">
-                {relatedPosts.map((related) => (
-                  <Link key={related.slug} href={`/blog/${related.slug}`} className="bl-rel">
-                    <p className="bl-tag">{related.tag}</p>
-                    <h3 className="bl-rel-title">{related.title}</h3>
-                    <p className="bl-rel-ex">{related.excerpt}</p>
-                  </Link>
+          {post.sources.length > 0 && (
+            <section className="tb-aux" aria-labelledby="sources-title">
+              <h2 id="sources-title" className="tb-aux-title">Sources &amp; further reading</h2>
+              <ol className="tb-sources">
+                {post.sources.map((source) => (
+                  <li key={source.url}>
+                    <p>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.title}
+                      </a>
+                      {source.publisher ? <span> · {source.publisher}</span> : null}
+                    </p>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </section>
           )}
 
-          {/* Bottom nav */}
-          <div className="bl-chips">
-            {[
-              { href: "/blog", label: "All articles" },
-              { href: "/compare", label: "Compare guides" },
-              { href: "/tools", label: "Free tools" },
-              { href: `/feed?utm_source=blog&utm_medium=bottom_nav&utm_campaign=${post.slug}`, label: "Today's briefing" },
-            ].map((link) => (
-              <Link key={link.href} href={link.href} className="bl-chip">
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </article>
-      </main>
+          {/* CTA: the daily email, with the feed link underneath */}
+          <BlogEmailCard slug={post.slug} placement="end" />
 
-      <StickyBlogBar slug={post.slug} />
-      <Footer variant="landing" />
-    </div>
+          {relatedPosts.length > 0 && (
+            <section className="tb-aux" aria-labelledby="related-title">
+              <h2 id="related-title" className="tb-aux-title">Related articles</h2>
+              <PostList posts={relatedPosts} headingLevel="h3" compact />
+            </section>
+          )}
+
+          <nav aria-label="More from Trace" className="tb-more">
+            <p className="tb-label">More from Trace</p>
+            <ul>
+              {[
+                { href: "/blog", label: "All articles" },
+                { href: "/compare", label: "Compare guides" },
+                { href: "/tools", label: "Free tools" },
+                { href: `/feed?utm_source=blog&utm_medium=bottom_nav&utm_campaign=${post.slug}`, label: "Today's briefing" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </article>
+    </EditorialArticleShell>
   );
 }

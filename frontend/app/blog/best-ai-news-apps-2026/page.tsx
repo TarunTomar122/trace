@@ -147,12 +147,6 @@ export default function BlogPost() {
           </ol>
         </nav>
 
-        <Link
-          href="/blog"
-          className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block"
-        >
-          ← Back to Blog
-        </Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
@@ -419,7 +413,7 @@ export default function BlogPost() {
           </ul>
           <p className="text-gray-600 dark:text-gray-400">
             <Link href="/feed?utm_source=blog&utm_medium=verdict&utm_campaign=best-ai-news-apps-2026" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
-              Read today&apos;s Trace brief →
+              Read today&apos;s Trace brief
             </Link>
           </p>
 
@@ -445,9 +439,9 @@ export default function BlogPost() {
               Read Next
             </h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/ai-news-digest-tools" className="text-blue-600 dark:text-blue-400 hover:underline">Best AI news digest tools →</Link></li>
-              <li><Link href="/blog/artifact-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Artifact alternatives: apps that do AI news →</Link></li>
-              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">7 tech news aggregators compared →</Link></li>
+              <li><Link href="/blog/ai-news-digest-tools" className="text-blue-600 dark:text-blue-400 hover:underline">Best AI news digest tools</Link></li>
+              <li><Link href="/blog/artifact-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Artifact alternatives: apps that do AI news</Link></li>
+              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">7 tech news aggregators compared</Link></li>
             </ul>
           </div>
         </div>

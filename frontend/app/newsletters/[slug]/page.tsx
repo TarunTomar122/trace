@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import HpJoinBox from "@/components/HpJoinBox";
 import { newslettersContent } from "../content";
 import {
   DEFAULT_OPEN_GRAPH,
@@ -12,9 +9,17 @@ import {
   generateBreadcrumbSchema,
   metadataTitle,
 } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { NEWSLETTERS_CSS } from "@/lib/newsletters-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
+import {
+  GuideBrowse,
+  GuideEnd,
+  GuideGroup,
+  GuideHero,
+  GuideLink,
+  GuideNote,
+  GuideRow,
+  GuideShell,
+  nextInOrder,
+} from "@/components/guide-pages/GuidePage";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -82,127 +87,113 @@ export default async function NewsletterDetailPage({ params }: PageProps) {
     { name: page.name, url: pageUrl },
   ]);
 
+  // Other reviews with the same cadence first, then the rest in list order.
+  const others = nextInOrder(newslettersContent, page.slug, newslettersContent.length - 1);
+  const related = [
+    ...others.filter((item) => item.frequency === page.frequency),
+    ...others.filter((item) => item.frequency !== page.frequency),
+  ].slice(0, 3);
+  const host = page.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
   return (
-    <div className={`hp nl nl-detail ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{NEWSLETTERS_CSS}</style>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, breadcrumbSchema]) }}
-      />
-      <PublicHeader subscribeHref="#join" />
-      <main>
-        <article>
-          <div className="nl-top">
-            <div className="nl-hero">
-              <Link href="/newsletters" className="nl-crumb">
-                Newsletter Reviews
-              </Link>
-              <h1 className="hp-h1">
-                {page.name}
-              </h1>
-              <p className="hp-hero-p">
-                {page.description}
-              </p>
+    // One script holding both schemas, as before.
+    <GuideShell detail hasJoin jsonLd={[[articleSchema, breadcrumbSchema]]}>
+      <article>
+        <GuideHero
+          crumbs={[{ label: "Newsletter reviews", href: "/newsletters" }]}
+          label="Review"
+          title={page.name}
+          lede={page.description}
+        >
+          <dl className="gp-facts">
+            <div>
+              <dt>How often</dt>
+              <dd>{page.frequency}</dd>
+            </div>
+            <div>
+              <dt>Covers</dt>
+              <dd>{page.topics.join(", ")}</dd>
+            </div>
+            <div>
+              <dt>Website</dt>
+              <dd>
+                <GuideLink href={page.url} className="gp-link">{host}</GuideLink>
+              </dd>
+            </div>
+          </dl>
+          <div className="gp-actions">
+            <GuideLink href={page.url} className="gp-btn gp-btn-soft">Visit {page.name}</GuideLink>
+          </div>
+        </GuideHero>
 
-              <div className="nl-meta">
-                <span className="nl-chip nl-chip-freq">
-                  {page.frequency}
-                </span>
-                {page.topics.map((t) => (
-                  <span key={t} className="nl-chip">
-                    {t}
-                  </span>
+        <section className="gp-wash" aria-label="Pros and cons">
+          <div className="gp-wrap gp-block gp-pair">
+            <div>
+              <h2 id="pros-title">Pros</h2>
+              <ul className="gp-ticks" aria-labelledby="pros-title">
+                {page.pros.map((pro) => (
+                  <li key={pro}>{pro}</li>
                 ))}
-              </div>
-
-              <div className="hp-btns">
-                <a
-                  href={page.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hp-btn hp-btn-line nl-visit"
-                >
-                  Visit {page.name} ↗
-                </a>
-              </div>
+              </ul>
+            </div>
+            <div>
+              <h2 id="cons-title">Cons</h2>
+              <ul className="gp-ticks is-cons" aria-labelledby="cons-title">
+                {page.cons.map((con) => (
+                  <li key={con}>{con}</li>
+                ))}
+              </ul>
             </div>
           </div>
+        </section>
 
-          <div className="nl-band">
-            <section className="nl-panels">
-              <div className="nl-panel nl-pros">
-                <h2 className="hp-h3 nl-panel-title">
-                  <span className="nl-sign" aria-hidden="true">+</span> Pros
-                </h2>
-                <ul className="nl-list">
-                  {page.pros.map((pro) => (
-                    <li key={pro}>{pro}</li>
-                  ))}
-                </ul>
-              </div>
+        <div className="gp-wrap gp-block">
+          <GuideRow id="method-title" title="How we reviewed it">
+            <p>
+              We assessed {page.name} on its {page.frequency.toLowerCase()} publishing cadence,
+              coverage of {page.topics.join(", ")}, signal-to-noise ratio, and the amount of
+              context each issue gives readers. Nothing here is sponsored or paid for by the
+              newsletter. Use the pros and cons above to decide whether its format fits your
+              own news routine.
+            </p>
+          </GuideRow>
+        </div>
 
-              <div className="nl-panel nl-cons">
-                <h2 className="hp-h3 nl-panel-title">
-                  <span className="nl-sign" aria-hidden="true">−</span> Cons
-                </h2>
-                <ul className="nl-list">
-                  {page.cons.map((con) => (
-                    <li key={con}>{con}</li>
-                  ))}
-                </ul>
-              </div>
-            </section>
+        <GuideNote
+          title="Want a better way than managing newsletters?"
+          text="Trace is a free daily brief of tech and AI news from 100+ sources, grouping coverage of the same event into one story with links to each original report. We make it."
+          actions={[{ href: "/compare", label: "See how Trace compares", primary: true }]}
+        />
+
+        <section className="gp-wrap gp-block" aria-label="More reviews">
+          <GuideGroup
+            id="related-title"
+            title="More newsletter reviews"
+            items={related.map((item) => ({
+              href: `/newsletters/${item.slug}`,
+              title: item.name,
+              text: item.description,
+              tag: item.frequency,
+              meta: item.topics.join(", "),
+            }))}
+            go="Read the review"
+            columns={3}
+          />
+          <div className="gp-hero-links">
+            <Link href="/newsletters" className="gp-link">All reviews</Link>
+            <Link href="/compare" className="gp-link">Compare tools</Link>
+            <a href="/feed" className="gp-link">Get started</a>
           </div>
+        </section>
+      </article>
 
-          <div className="nl-wrap">
-            <section className="nl-method">
-              <h2 className="hp-h2 nl-h2">How we reviewed it</h2>
-              <p>
-                We assessed {page.name} on its {page.frequency.toLowerCase()} publishing cadence,
-                coverage of {page.topics.join(", ")}, signal-to-noise ratio, and the amount of
-                context each issue gives readers. Nothing here is sponsored or paid for by the
-                newsletter. Use the pros and cons above to decide whether its format fits your
-                own news routine.
-              </p>
-            </section>
+      <GuideEnd
+        title={<>Get Trace Daily in your inbox <em>every morning</em></>}
+        text="We read over 100 sources and send the day's most important tech and AI stories in one short email."
+        source="newsletters"
+      />
 
-            <section className="nl-cta">
-              <h2 className="hp-h2 nl-h2">
-                Want a better way than managing newsletters?
-              </h2>
-              <p>
-                Trace is a free daily brief of tech and AI news from 100+ sources,
-                grouping coverage of the same event into one story with links to each
-                original report. We make it.
-              </p>
-              <div className="hp-btns">
-                <Link href="/compare" className="hp-btn hp-btn-dark">
-                  See how Trace compares
-                </Link>
-              </div>
-            </section>
-
-            <section className="nl-explore">
-              <p className="nl-explore-label">Explore more:</p>
-              <div className="nl-rel-grid">
-                <Link href="/newsletters" className="nl-rel-card">
-                  All reviews
-                </Link>
-                <Link href="/compare" className="nl-rel-card">
-                  Compare Tools
-                </Link>
-                <Link href="/feed" className="nl-rel-card">
-                  Get Started
-                </Link>
-              </div>
-            </section>
-          </div>
-        </article>
-
-        <HpJoinBox heading="Get Trace Daily in your inbox every morning" source="newsletters" />
-      </main>
-      <Footer variant="landing" />
-    </div>
+      <GuideBrowse current="newsletters" />
+    </GuideShell>
   );
 }

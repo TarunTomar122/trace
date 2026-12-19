@@ -32,10 +32,11 @@ const VIEWS_SINCE_AT = new Date('2026-11-27T17:52:00Z');
 const VIEWS_SINCE = VIEWS_SINCE_AT.toISOString().slice(0, 10);
 
 const PLACES: Record<SponsorPlacement, string> = {
-  desktop_tools: 'Feed, Tools column (desktop)',
+  desktop_tools: 'Feed, right column (desktop)',
   pulse_mobile: 'Feed, top of Top articles (phones)',
   home_feed_end: 'Feed, end of Home',
   brief_rail: 'Trace Daily pages',
+  home_landing: 'Homepage, under the headline',
   email: 'Daily email',
   extension: 'Chrome new tab',
 };

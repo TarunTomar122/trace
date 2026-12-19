@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Chrome, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { HOME_FONT_VARS } from '@/lib/home-fonts';
+import { TRACE_FORM_PAGE_CSS } from '@/lib/trace-form-page-css';
+import Image from 'next/image';
 
 type Status = 'idle' | 'connecting' | 'connected' | 'error';
 
@@ -67,33 +69,34 @@ export default function ExtensionConnectClient({
     }
   };
 
+  const connected = status === 'connected';
+
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f1efe8] px-5 text-[#181815]">
-      <section className="w-full max-w-[460px] text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#181815] text-white">
-          {status === 'connected' ? <Check size={20} /> : <Chrome size={20} />}
-        </span>
-        <h1 className="mt-7 text-[36px] font-semibold tracking-[-0.045em]">
-          {status === 'connected' ? 'Trace is connected.' : 'Connect Trace to Chrome.'}
-        </h1>
-        <p className="mx-auto mt-3 max-w-[380px] text-[15px] leading-7 text-[#6d6b62]">
+    <main className={`tp ${HOME_FONT_VARS}`}>
+      <style>{TRACE_FORM_PAGE_CSS}</style>
+      <section className="tp-card">
+        <p className="tp-logo">
+          <Image src="/trace.webp" alt="" width={26} height={26} priority />
+          <span>Trace</span>
+        </p>
+        <p className="tp-label">Chrome extension</p>
+        <h1 className="tp-title">{connected ? <>Trace is <em>connected</em>.</> : 'Connect Trace to Chrome.'}</h1>
+        <p className="tp-sub">
           One Google account keeps your saved stories in sync with the web feed.
         </p>
+        {status === 'error' && <p className="tp-error" role="alert">{message}</p>}
+        {status === 'error' && user && (
+          <button type="button" onClick={() => void connect()} className="tp-primary">Try again</button>
+        )}
         {!user && !loading && (
-          <button type="button" onClick={() => void signIn()} className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#181815] px-6 py-3.5 text-[14px] font-semibold text-white active:scale-[0.96] transition-transform">
+          <button type="button" onClick={() => void signIn()} className="tp-primary">
             Continue with Google
           </button>
         )}
         {(loading || status === 'connecting') && (
-          <p className="mt-7 inline-flex items-center gap-2 text-[14px] font-medium"><Loader2 size={16} className="animate-spin" /> Connecting...</p>
+          <p className="tp-status" role="status"><span className="tp-spin" aria-hidden="true" />Connecting…</p>
         )}
-        {status === 'error' && (
-          <div className="mt-7">
-            <p className="text-[13px] text-red-700">{message}</p>
-            {user && <button type="button" onClick={() => void connect()} className="mt-4 rounded-full bg-[#181815] px-5 py-3 text-[13px] font-semibold text-white">Try again</button>}
-          </div>
-        )}
-        {status === 'connected' && !checkout && <p className="mt-7 text-[14px] text-[#6d6b62]">You can close this tab.</p>}
+        {connected && !checkout && <p className="tp-panel" role="status">All set. You can close this tab.</p>}
       </section>
     </main>
   );

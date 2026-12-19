@@ -4,9 +4,10 @@ import { faviconUrl } from '@/lib/topic-icons';
 import { bodyParagraphs } from '@/lib/body-text';
 
 /**
- * One story in an edition, in the homepage's email look (lib/brief-css.ts):
- * a yellow-marked kicker, the image, a Georgia headline, the short summary,
- * then the source row. Title, image and source open the original article.
+ * One story in an edition (brief-paper-css.ts): the section label (a yellow
+ * mark for the story of the day), the image, a display-serif headline, the
+ * short summary, then the source row. Title, image and source open the
+ * original article; "N sources" opens the story in the feed.
  */
 export default function BriefStory({
   story,
@@ -27,9 +28,9 @@ export default function BriefStory({
   const appLink = `/feed?from=brief&story=${encodeURIComponent(story.url)}`;
 
   return (
-    <div className="br-story">
+    <div className="bp-story">
       {kicker && (
-        <p className={`br-mark${lead ? ' is-lead' : ''}`}><span>{kicker}</span></p>
+        <p className={lead ? 'bp-story-kicker is-lead' : 'bp-story-kicker bp-label'}><span>{kicker}</span></p>
       )}
       {story.image && (
         <a href={story.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
@@ -39,22 +40,22 @@ export default function BriefStory({
             alt=""
             loading={eager ? 'eager' : 'lazy'}
             referrerPolicy="no-referrer"
-            className="br-story-img"
+            className="bp-story-img"
           />
         </a>
       )}
-      <h2 className="br-story-title br-story-serif">
+      <h2 className="bp-story-title">
         <a href={story.url} target="_blank" rel="noopener noreferrer">{story.title}</a>
       </h2>
       {/* Split into short paragraphs and bold key names, like the feed's story view. */}
       {bodyParagraphs(story.summary).map((para, index) => (
-        <p key={index} className="br-story-body">
+        <p key={index} className="bp-story-body">
           {para.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
         </p>
       ))}
-      <p className="br-source">
+      <p className="bp-source">
         {favs.length > 0 && (
-          <span className="br-favs" title={favs.join(', ')} aria-hidden="true">
+          <span className="bp-favs" title={favs.join(', ')} aria-hidden="true">
             {favs.map((domain) => (
               // eslint-disable-next-line @next/next/no-img-element -- publisher favicons
               <img key={domain} src={faviconUrl(domain)} alt="" width={18} height={18} loading="lazy" />
@@ -65,7 +66,7 @@ export default function BriefStory({
         {story.source_count > 1 && (
           <>
             <span aria-hidden="true">·</span>
-            <Link href={appLink} className="br-count">{story.source_count} sources</Link>
+            <Link href={appLink} className="bp-count">{story.source_count} sources</Link>
           </>
         )}
       </p>

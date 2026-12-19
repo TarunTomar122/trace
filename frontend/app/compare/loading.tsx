@@ -1,35 +1,30 @@
 import PublicHeader from "@/components/PublicHeader";
-import { HOME_CSS } from "@/lib/home-css";
-import { COMPARE_CSS } from "@/lib/compare-css";
 import { HOME_FONT_VARS } from "@/lib/home-fonts";
+import { GUIDE_PAGES_CSS } from "@/lib/guide-pages-css";
 
 export default function CompareLoading() {
   return (
-    <div className={`hp cmp ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{COMPARE_CSS}</style>
+    <div className={`gp ${HOME_FONT_VARS}`}>
+      <style>{GUIDE_PAGES_CSS}</style>
       <PublicHeader />
       <main aria-busy="true">
-        <div className="cmp-top">
-          <div className="cmp-hero" aria-hidden="true">
-            <span className="cmp-sk" style={{ width: 132, height: 14, margin: "0 auto 22px" }} />
-            <span className="cmp-sk" style={{ width: "78%", height: 46, margin: "0 auto 14px" }} />
-            <span className="cmp-sk" style={{ width: "54%", height: 46, margin: "0 auto" }} />
-            <span className="cmp-sk" style={{ width: "62%", height: 16, margin: "32px auto 0" }} />
-            <span className="cmp-sk" style={{ width: "46%", height: 16, margin: "12px auto 0" }} />
-          </div>
+        <div className="gp-wrap gp-hero" aria-hidden="true">
+          <span className="gp-sk" style={{ width: 140, height: 14, marginBottom: 22 }} />
+          <span className="gp-sk" style={{ width: "min(720px, 92%)", height: 52, marginBottom: 14 }} />
+          <span className="gp-sk" style={{ width: "min(480px, 70%)", height: 52 }} />
+          <span className="gp-sk" style={{ width: "min(600px, 90%)", height: 18, marginTop: 30 }} />
+          <span className="gp-sk" style={{ width: "min(460px, 72%)", height: 18, marginTop: 12 }} />
         </div>
-        <div className="cmp-grid-wrap" aria-hidden="true">
-          <div className="cmp-grid">
+        <div className="gp-wrap" aria-hidden="true">
+          <ul className="gp-entries is-three">
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="cmp-sk-card">
-                <span className="cmp-sk" style={{ width: 92, height: 22 }} />
-                <span className="cmp-sk" style={{ width: "88%", height: 26 }} />
-                <span className="cmp-sk" style={{ width: "100%", height: 14 }} />
-                <span className="cmp-sk" style={{ width: "70%", height: 14 }} />
-              </div>
+              <li key={i} style={{ display: "grid", gap: 12, padding: "24px 0 30px" }}>
+                <span className="gp-sk" style={{ width: "80%", height: 28 }} />
+                <span className="gp-sk" style={{ width: "100%", height: 14 }} />
+                <span className="gp-sk" style={{ width: "70%", height: 14 }} />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </main>
     </div>

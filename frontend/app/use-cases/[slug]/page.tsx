@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
 import { useCasesContent } from "../content";
 import { DEFAULT_OPEN_GRAPH, DEFAULT_TWITTER_IMAGE } from "@/lib/seo";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
+import {
+  GuideBrowse,
+  GuideEnd,
+  GuideGroup,
+  GuideHero,
+  GuideRow,
+  GuideShell,
+  nextInOrder,
+} from "@/components/guide-pages/GuidePage";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -71,133 +78,83 @@ export default async function UseCaseDetailPage({ params }: PageProps) {
     },
   };
 
+  const related = nextInOrder(useCasesContent, page.slug);
+
   return (
-    <div className="landing-page landing-grid-bg min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <PublicHeader />
-      <main className="px-4 sm:px-6">
-        <article className="mx-auto max-w-5xl pt-16 pb-20 sm:pt-24">
-          <div className="max-w-3xl">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#9ca3af]">
-              <Link href="/use-cases" className="transition-colors hover:text-[#6b7280]">
-                Use Cases
-              </Link>
-              {" /"}
-            </p>
-            <h1 className="mt-4 text-[2.5rem] font-bold tracking-[-0.04em] leading-[0.95] text-[#111827] sm:text-[3.25rem]">
-              {page.title}
-            </h1>
-            <p className="mt-5 text-[16px] leading-[1.8] text-[#6b7280] sm:text-[17px]">
-              {page.shortDescription}
-            </p>
-          </div>
+    <GuideShell detail jsonLd={[jsonLd]}>
+      <article>
+        <GuideHero
+          crumbs={[{ label: "Use cases", href: "/use-cases" }]}
+          label="Use case"
+          title={page.title}
+          lede={page.shortDescription}
+        />
 
-          <section className="mt-10">
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">Why It Matters</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
-                  {page.whyItMatters}
-                </p>
-              </div>
-
-              <div className="landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">Daily Routine</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
-                  {page.dailyRoutine}
-                </p>
-              </div>
-
-              <div className="md:col-span-2 landing-card p-7">
-                <h2 className="text-xl font-semibold text-[#111827]">Key Features</h2>
-                <ul className="mt-3 space-y-2">
-                  {page.keyFeatures.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2 text-sm leading-relaxed text-[#6b7280]"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563eb]" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-
-          <section className="mt-10 max-w-3xl">
-            <h2 className="text-xl font-semibold text-[#111827]">What changes day to day</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#6b7280]">
+        <div className="gp-wrap gp-prose" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+          <GuideRow id="why-title" title="Why it matters">
+            <p>{page.whyItMatters}</p>
+          </GuideRow>
+          <GuideRow id="routine-title" title={<>The daily <em>routine</em></>}>
+            <p>{page.dailyRoutine}</p>
+          </GuideRow>
+          <GuideRow id="features-title" title="Key features">
+            <ul className="gp-ticks">
+              {page.keyFeatures.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </GuideRow>
+          <GuideRow id="changes-title" title="What changes day to day">
+            <p>
               Instead of checking the same publications and newsletters separately,
               you start with one ordered brief. Related coverage stays grouped, source links
               remain available, and the topics you pick move to the front.
             </p>
-          </section>
+          </GuideRow>
+        </div>
 
-          <section className="mt-10 rounded-[1.5rem] bg-[#111827] p-8 text-white">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {page.title.startsWith("Trace for")
+        <section className="gp-wash" aria-label="Get started">
+          <GuideEnd
+            title={
+              page.title.startsWith("Trace for")
                 ? page.title.replace("Trace ", "") + "? Try Trace"
-                : "Try Trace"}
-            </h2>
-            <p className="mt-3 text-white/60 max-w-2xl">
-              See how Trace fits your workflow. One brief, under 10 minutes,
-              personalized to the topics you care about.
-            </p>
-            <Link
-              href="/feed"
-              className="mt-5 inline-block rounded-full bg-[#2563eb] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]"
-              style={{ boxShadow: "0 10px 24px rgba(37, 99, 235, 0.22)" }}
-            >
-              Get started →
-            </Link>
-          </section>
+                : "Try Trace"
+            }
+            text="See how Trace fits your workflow. One brief, under 10 minutes, personalized to the topics you care about."
+            actions={[
+              { href: "/feed", label: "Get started", primary: true },
+              { href: "/brief#subscribe", label: "Get the daily email" },
+            ]}
+          />
+        </section>
 
-          <section className="mt-8">
-            <p className="text-sm text-[#6b7280] mb-3">Explore more:</p>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/use-cases"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                ← All Use Cases
+        <section className="gp-wrap gp-block" aria-label="More use cases">
+          <GuideGroup
+            id="related-title"
+            title="More use cases"
+            items={related.map((item) => ({
+              href: `/use-cases/${item.slug}`,
+              title: item.title,
+              text: item.shortDescription,
+            }))}
+            go="See how"
+            columns={3}
+          />
+          <div className="gp-hero-links">
+            <Link href="/use-cases" className="gp-link">All use cases</Link>
+            <Link href="/compare" className="gp-link">Compare tools</Link>
+            <Link href="/blog" className="gp-link">Read the blog</Link>
+            {slug === "for-founders" && (
+              <Link href="/blog/stay-on-top-of-ai-news-without-twitter" className="gp-link">
+                AI news without Twitter
               </Link>
-              <Link
-                href="/compare"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Compare Tools
-              </Link>
-              <Link
-                href="/blog"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Read the Blog
-              </Link>
-              {slug === "for-founders" && (
-                <>
-                  <Link
-                    href="/blog/stay-on-top-of-ai-news-without-twitter"
-                    className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-                  >
-                    AI news without Twitter
-                  </Link>
-                </>
-              )}
-              <Link
-                href="/feed"
-                className="rounded-full border border-[#e5e7eb] px-3 py-1.5 text-sm text-[#6b7280] transition-colors hover:text-[#111827]"
-              >
-                Get Started
-              </Link>
-            </div>
-          </section>
-        </article>
-      </main>
-      <Footer />
-    </div>
+            )}
+            <a href="/feed" className="gp-link">Get started</a>
+          </div>
+        </section>
+      </article>
+
+      <GuideBrowse current="use-cases" />
+    </GuideShell>
   );
 }

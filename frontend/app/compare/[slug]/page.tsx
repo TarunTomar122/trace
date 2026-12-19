@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import HpJoinBox from "@/components/HpJoinBox";
 import { comparePages, getComparePage } from "../content";
 import {
   DEFAULT_OPEN_GRAPH,
@@ -12,10 +9,19 @@ import {
   generateFAQSchema,
   SITE_BASE_URL,
 } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { COMPARE_CSS } from "@/lib/compare-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
 import { INDEXED_COMPARE_SLUGS, NOINDEX_ROBOTS } from "@/lib/indexing";
+import {
+  GuideBrowse,
+  GuideEnd,
+  GuideFaq,
+  GuideGroup,
+  GuideHero,
+  GuideNote,
+  GuideRow,
+  GuideShell,
+  nextInOrder,
+  type GuideEntry,
+} from "@/components/guide-pages/GuidePage";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -81,14 +87,23 @@ export default async function CompareDetailPage({ params }: PageProps) {
   const faqSchema = generateFAQSchema(page.faq);
   // Closest comparisons first; without a list, the next pages in order (so
   // every page doesn't link the same first four).
-  const index = comparePages.findIndex((candidate) => candidate.slug === page.slug);
   const relatedPages = (
     page.related?.length
       ? page.related.map(getComparePage).filter((candidate) => candidate !== undefined)
-      : [1, 2, 3].map((step) => comparePages[(index + step) % comparePages.length])
+      : nextInOrder(comparePages, page.slug)
   )
     .filter((candidate) => candidate.slug !== page.slug)
     .slice(0, 3);
+  const relatedEntries: GuideEntry[] = [
+    ...(page.relatedRoundup
+      ? [{ href: page.relatedRoundup.href, title: page.relatedRoundup.label, tag: "On the blog", meta: "Roundup" }]
+      : []),
+    ...relatedPages.map((related) => ({
+      href: `/compare/${related.slug}`,
+      title: related.comparisonTitle,
+      text: related.description,
+    })),
+  ];
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -107,138 +122,77 @@ export default async function CompareDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className={`hp cmp cmp-detail ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{COMPARE_CSS}</style>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <PublicHeader subscribeHref="#join" />
-      <main>
-        <article>
-          <div className="cmp-top">
-            <div className="cmp-hero">
-              <p className="hp-kicker">
-                Comparison Guide
-              </p>
-              <h1 className="hp-h1">
-                {page.heroTitle}
-              </h1>
-              <p className="hp-hero-p">
-                {page.heroDescription}
-              </p>
-            </div>
+    <GuideShell detail hasJoin jsonLd={[structuredData, breadcrumbSchema, faqSchema]}>
+      <article>
+        <GuideHero
+          crumbs={[{ label: "Comparisons", href: "/compare" }]}
+          label="Comparison guide"
+          title={page.heroTitle}
+          lede={page.heroDescription}
+        />
 
-            <div className="cmp-intro-wrap">
-              <div className="cmp-intro">
-                <p>{page.intro}</p>
-              </div>
-            </div>
+        <div className="gp-wrap">
+          <p className="gp-intro">{page.intro}</p>
+        </div>
+
+        <section className="gp-wrap gp-block" aria-labelledby="cmp-table-title">
+          <div className="gp-table-head">
+            <span className="gp-label">Side by side</span>
+            <h2 id="cmp-table-title">{page.comparisonTitle}</h2>
           </div>
-
-          <div className="cmp-wrap">
-            <section className="cmp-section">
-              <h2 className="hp-h2 cmp-h2" id="cmp-table-title">{page.comparisonTitle}</h2>
-              <div className="cmp-table-wrap" role="region" aria-labelledby="cmp-table-title" tabIndex={0}>
-                <table className="cmp-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Comparison</th>
-                      <th scope="col" className="is-trace">Trace</th>
-                      <th scope="col">Alternative</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {page.comparisonRows.map((row) => (
-                      <tr key={row.label}>
-                        <th scope="row">{row.label}</th>
-                        <td className="is-trace">{row.trace}</td>
-                        <td>{row.alternative}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section className="cmp-panels">
-              {page.sections.map((section) => (
-                <div
-                  key={section.title}
-                  className="cmp-panel"
-                >
-                  <h2 className="hp-h3">{section.title}</h2>
-                  <p>{section.body}</p>
-                </div>
+          <table className="gp-table">
+            <thead>
+              <tr>
+                <th scope="col">Comparison</th>
+                <th scope="col" className="is-trace">Trace</th>
+                <th scope="col">Alternative</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.comparisonRows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  <td className="is-trace" data-label="Trace">{row.trace}</td>
+                  <td data-label="Alternative">{row.alternative}</td>
+                </tr>
               ))}
-            </section>
+            </tbody>
+          </table>
+        </section>
 
-            <section className="cmp-cta">
-              <h2 className="hp-h2 cmp-h2">If you want the workflow, not just the idea</h2>
-              <p>
-                These public pages explain the category. The actual value of Trace is still inside the product:
-                daily topic grouping, faster catch-up, and a cleaner reading habit.
-              </p>
-              <div className="hp-btns">
-                <Link href="/feed" className="hp-btn hp-btn-dark">
-                  Start with Trace
-                </Link>
-              </div>
-            </section>
+        <div className="gp-wrap gp-prose" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }}>
+          {page.sections.map((section, i) => (
+            <GuideRow key={section.title} id={`cmp-section-${i}`} title={section.title}>
+              <p>{section.body}</p>
+            </GuideRow>
+          ))}
+        </div>
 
-            <section className="cmp-faq">
-              <h2 className="hp-h2 cmp-h2">FAQ</h2>
-              <div className="cmp-faq-list">
-                {page.faq.map((item) => (
-                  <div key={item.question} className="cmp-faq-item">
-                    <h3 className="hp-h3">{item.question}</h3>
-                    <p>{item.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+        <GuideNote
+          title="If you want the workflow, not just the idea"
+          text="These public pages explain the category. The actual value of Trace is still inside the product: daily topic grouping, faster catch-up, and a cleaner reading habit."
+          actions={[{ href: "/feed", label: "Start with Trace", primary: true }]}
+        />
 
-            <section className="cmp-related">
-              <h2 className="hp-h2 cmp-h2">
-                Related comparisons
-              </h2>
-              <div className="cmp-rel-grid">
-                {page.relatedRoundup && (
-                  <Link href={page.relatedRoundup.href} className="cmp-rel-card">
-                    {page.relatedRoundup.label}
-                  </Link>
-                )}
-                {relatedPages.map((related) => (
-                  <Link
-                    key={related.slug}
-                    href={`/compare/${related.slug}`}
-                    className="cmp-rel-card"
-                  >
-                    {related.heroTitle}
-                  </Link>
-                ))}
-              </div>
-              <div className="cmp-links">
-                <Link href="/compare" className="cmp-chip">More comparisons</Link>
-                <Link href="/blog" className="cmp-chip">Guides</Link>
-                <Link href="/feed" className="cmp-chip">Today&apos;s briefing</Link>
-              </div>
-            </section>
+        <GuideFaq items={page.faq} />
+
+        <section className="gp-wrap" style={{ paddingBottom: "clamp(56px,6.5vw,104px)" }} aria-label="Related reading">
+          <GuideGroup id="related-title" title="Related comparisons" items={relatedEntries} go="Read it" columns={relatedEntries.length > 3 ? 2 : 3} />
+          <div className="gp-hero-links">
+            <Link href="/compare" className="gp-link">All comparisons</Link>
+            <Link href="/blog" className="gp-link">Guides</Link>
+            <a href="/feed" className="gp-link">Today&apos;s briefing</a>
           </div>
-        </article>
+        </section>
+      </article>
 
-        <HpJoinBox heading="Get the brief in your inbox every morning" source="compare" />
-      </main>
-      <Footer variant="landing" />
-    </div>
+      <GuideEnd
+        title={<>Get the brief in your inbox <em>every morning</em></>}
+        text="We read over 100 sources and send the day's most important tech and AI stories in one short email."
+        source="compare"
+      />
+
+      <GuideBrowse current="compare" />
+    </GuideShell>
   );
 }

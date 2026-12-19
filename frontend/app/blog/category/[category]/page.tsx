@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
-import PublicHeader from "@/components/PublicHeader";
-import Footer from "@/components/Footer";
-import { ArticleImage } from "@/components/ArticleImage";
+import EditorialArticleShell from "@/components/EditorialArticleShell";
+import { BlogEmailCard } from "@/components/BlogCTA";
+import { BLOG_CATEGORIES, blogCategory } from "../../categories";
+import PostList, { TopicNav } from "../../PostList";
 import { blogPosts } from "../../content";
 import { standaloneBlogPosts } from "../../standalone-content";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
@@ -15,9 +15,6 @@ import {
   generateCollectionPageSchema,
   SITE_BASE_URL,
 } from "@/lib/seo";
-import { HOME_CSS } from "@/lib/home-css";
-import { BLOG_CSS } from "@/lib/blog-css";
-import { HOME_FONT_VARS } from "@/lib/home-fonts";
 
 type PageProps = {
   params: Promise<{
@@ -25,32 +22,13 @@ type PageProps = {
   }>;
 };
 
-const CATEGORY_META: Record<string, { label: string; description: string }> = {
-  comparisons: {
-    label: "Tools & Comparisons",
-    description: "Side-by-side comparisons of tech news tools, RSS readers, AI digests, and productivity apps. Pros, cons and pricing to help you choose.",
-  },
-  guides: {
-    label: "Guides",
-    description: "Practical guides for staying informed, beating information overload, and building a tech news routine that works for you.",
-  },
-  "ai-tools": {
-    label: "AI & Tech",
-    description: "AI-powered news tools, agent access to the news, and how to use AI to keep up without reading everything.",
-  },
-  research: {
-    label: "Research",
-    description: "Evidence-based analysis of information overload, attention economics, and calm technology, grounded in academic research.",
-  },
-};
-
 export function generateStaticParams() {
-  return Object.keys(CATEGORY_META).map((category) => ({ category }));
+  return BLOG_CATEGORIES.map((category) => ({ category: category.key }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const meta = CATEGORY_META[category];
+  const meta = blogCategory(category);
 
   if (!meta) {
     return { title: "Category Not Found | Trace Blog" };
@@ -87,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { category } = await params;
-  const meta = CATEGORY_META[category];
+  const meta = blogCategory(category);
 
   if (!meta) {
     notFound();
@@ -95,9 +73,7 @@ export default async function CategoryPage({ params }: PageProps) {
 
   const posts = [
     ...blogPosts.filter((p) => p.category === category),
-    ...standaloneBlogPosts
-      .filter((p) => p.category === category)
-      .map((post) => ({ ...post, author: "Trace Editorial" })),
+    ...standaloneBlogPosts.filter((p) => p.category === category),
   ]
     .filter((post, index, all) => all.findIndex((candidate) => candidate.slug === post.slug) === index)
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
@@ -117,9 +93,7 @@ export default async function CategoryPage({ params }: PageProps) {
   );
 
   return (
-    <div className={`hp bl bl-gray-end ${HOME_FONT_VARS}`}>
-      <style>{HOME_CSS}</style>
-      <style>{BLOG_CSS}</style>
+    <EditorialArticleShell bare>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
@@ -128,87 +102,37 @@ export default async function CategoryPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <PublicHeader />
 
-      <main>
-        {/* Hero */}
-        <div className="hp-top">
-          <section className="hp-hero bl-hero">
-            {/* Breadcrumb link */}
-            <Link href="/blog" className="bl-crumb">
-              <ArrowLeft size={14} aria-hidden="true" />
-              All articles
-            </Link>
-
-            <p className="bl-tag" data-cat={category}>
-              {meta.label}
-            </p>
-            <h1 className="hp-h1">{meta.label}</h1>
-            <p className="hp-hero-p">{meta.description}</p>
-          </section>
-        </div>
-
-        <div className="bl-band">
-          <div className="bl-wrap">
-            {/* Category nav */}
-            <div className="bl-chips">
-              {Object.entries(CATEGORY_META).map(([key, cat]) => (
-                <Link
-                  key={key}
-                  href={`/blog/category/${key}`}
-                  className={`bl-chip${key === category ? " is-active" : ""}`}
-                >
-                  {cat.label}
-                </Link>
-              ))}
-              <Link href="/blog" className={`bl-chip${!category ? " is-active" : ""}`}>
-                All Posts
-              </Link>
-            </div>
-
-            {/* Post list */}
-            {posts.length === 0 ? (
-              <div className="bl-empty">
-                <p>No articles in this category yet.</p>
-                <Link href="/blog">
-                  Browse all articles <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            ) : (
-              <div className="bl-grid">
-                {posts.map((post) => (
-                  <Link key={post.slug} href={`/blog/${post.slug}`} className="bl-card">
-                    <div className="bl-card-img">
-                      <ArticleImage
-                        thumbnail={post.image}
-                        title={post.title}
-                        alt={post.title}
-                        className="bl-img"
-                      />
-                    </div>
-                    <div className="bl-card-body">
-                      <p className="bl-tag" data-cat={post.category}>
-                        {post.tag}
-                      </p>
-                      <h2 className="bl-card-title">{post.title}</h2>
-                      <p className="bl-card-ex">{post.excerpt}</p>
-                      <div className="bl-meta">
-                        <span>{post.author}</span>
-                        <span>
-                          <Clock size={13} aria-hidden="true" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+      <div className="tb-wrap">
+        <header className="tb-mast">
+          <p className="tb-label">
+            <Link href="/blog">Trace guides</Link>
+          </p>
+          <h1 className="tb-h1">{meta.label}</h1>
+          <div className="tb-mast-side">
+            <p className="tb-deck">{meta.description}</p>
           </div>
-        </div>
-      </main>
+        </header>
+        <TopicNav active={category} />
 
-      <Footer variant="landing" />
-    </div>
+        <section className="tb-index" aria-labelledby="topic-guides">
+          <div className="tb-index-head">
+            <h2 id="topic-guides" className="tb-label">{meta.label}</h2>
+            <p>{posts.length === 1 ? "1 guide" : `${posts.length} guides`}, newest first</p>
+          </div>
+          {posts.length === 0 ? (
+            <p className="tb-empty">
+              No articles in this category yet. <Link href="/blog">Browse all guides</Link>
+            </p>
+          ) : (
+            <PostList posts={posts} />
+          )}
+        </section>
+      </div>
+
+      <section className="tb-end" aria-label="Subscribe to Trace Daily">
+        <BlogEmailCard slug={`blog-category-${category}`} placement="end" />
+      </section>
+    </EditorialArticleShell>
   );
 }

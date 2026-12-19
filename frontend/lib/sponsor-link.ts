@@ -6,7 +6,7 @@
 // the sponsor's stats page), next to the PostHog event the caller sends. The
 // daily email and the Chrome new-tab extension count through /api/tools/go.
 
-export const SPONSOR_PLACEMENTS = ['desktop_tools', 'home_feed_end', 'pulse_mobile', 'brief_rail', 'email', 'extension'] as const;
+export const SPONSOR_PLACEMENTS = ['desktop_tools', 'home_feed_end', 'pulse_mobile', 'brief_rail', 'home_landing', 'email', 'extension'] as const;
 export type SponsorPlacement = (typeof SPONSOR_PLACEMENTS)[number];
 
 /** How many sponsors show at once (feed, brief and email); a sale beyond this is refused. */

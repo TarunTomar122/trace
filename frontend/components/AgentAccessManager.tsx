@@ -87,76 +87,83 @@ Store the key securely as TRACE_AGENT_KEY. Never commit or print it. After setup
   };
 
   const copy = async (value: string, kind: 'key' | 'prompt') => {
-    await navigator.clipboard.writeText(value);
-    setCopied(kind);
-    window.setTimeout(() => setCopied(null), 1800);
+    try {
+      await navigator.clipboard.writeText(value);
+      setError('');
+      setCopied(kind);
+      window.setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopied(null);
+      setError('Couldn’t access the clipboard. Select the text and copy it manually.');
+    }
   };
 
   if (loading) {
     return (
-      <div className="border border-[#d9dded] bg-white p-6 sm:p-8">
-        <p className="text-[14px] text-[#6d7280]">Checking your sign-in…</p>
+      <div className="ag-key">
+        <p className="body" role="status">Checking your sign-in…</p>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="border border-[#d9dded] bg-white p-6 sm:p-8">
-        <KeyRound size={20} className="text-[#2557d6]" />
-        <h3 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">Sign in to create your Agent Key</h3>
-        <p className="mt-2 max-w-xl text-[14px] leading-[1.7] text-[#6d7280]">The key is read-only and belongs to your Trace account. Agent Access is free.</p>
-        <button type="button" onClick={() => void signInWithGoogle('read')} className="mt-5 bg-[#2557d6] px-5 py-3 text-[14px] font-semibold text-white hover:bg-[#1d48b4]">Sign in with Google</button>
+      <div className="ag-key">
+        <h3>Sign in to create your Agent Key</h3>
+        <p className="body">The key is read-only and belongs to your Trace account. Agent Access is free.</p>
+        <div className="btns">
+          <button type="button" onClick={() => void signInWithGoogle('read')} className="btn">Sign in with Google</button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="border border-[#d9dded] bg-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2557d6]">Agent Key · read only</p>
-            <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.02em]">{status?.configured ? 'Agent Access is ready' : 'Create your Agent Key'}</h3>
-            <p className="mt-2 max-w-xl text-[14px] leading-[1.7] text-[#6d7280]">One active key per account. Rotating it immediately invalidates the old key.</p>
-          </div>
-          {status?.configured && <span className="bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">Active</span>}
+    <div className="ag-key">
+      <div className="ag-key-head">
+        <div>
+          <span className="label">Agent Key · read only</span>
+          <h3>{status?.configured ? 'Agent Access is ready' : 'Create your Agent Key'}</h3>
+          <p className="body">One active key per account. Rotating it immediately invalidates the old key.</p>
         </div>
+        {status?.configured && <span className="ag-active">Active</span>}
+      </div>
 
-        {token && (
-          <div className="mt-6 border border-amber-200 bg-amber-50 p-4">
-            <p className="text-[12px] font-semibold text-amber-900">Copy this key now. Trace will not show it again.</p>
-            <div className="mt-3 flex gap-2">
-              <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap bg-white px-3 py-2.5 font-mono text-[12px] text-[#202532]">{token}</code>
-              <button type="button" onClick={() => copy(token, 'key')} className="inline-flex items-center gap-2 bg-[#202532] px-4 py-2 text-[12px] font-semibold text-white">
-                {copied === 'key' ? <Check size={13} /> : <Copy size={13} />}{copied === 'key' ? 'Copied' : 'Copy'}
-              </button>
-            </div>
+      {token && (
+        <div className="ag-secret">
+          <p><strong>Copy this key now.</strong> Trace will not show it again.</p>
+          <div className="ag-secret-row">
+            <code>{token}</code>
+            <button type="button" onClick={() => copy(token, 'key')} className="ag-copy on-dark">
+              {copied === 'key' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span aria-live="polite">{copied === 'key' ? 'Copied' : 'Copy key'}</span>
+            </button>
           </div>
-        )}
-
-        {token && (
-          <div className="mt-4 border border-[#d9dded] bg-[#f7f8fc] p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[12px] font-semibold text-[#202532]">Fastest setup: paste this into your agent</p>
-              <button type="button" onClick={() => copy(setupPrompt, 'prompt')} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#2557d6]">
-                {copied === 'prompt' ? <Check size={13} /> : <Copy size={13} />}{copied === 'prompt' ? 'Copied' : 'Copy prompt'}
-              </button>
-            </div>
-            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-mono text-[11px] leading-[1.7] text-[#596071]">{setupPrompt}</pre>
-          </div>
-        )}
-
-        {error && <p className="mt-4 text-[13px] text-red-600">{error}</p>}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={createKey} disabled={busy} className="inline-flex items-center gap-2 bg-[#2557d6] px-5 py-3 text-[13px] font-semibold text-white disabled:opacity-50">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : status?.configured ? <RotateCw size={14} /> : <KeyRound size={14} />}
-            {status?.configured ? 'Rotate key' : 'Create Agent Key'}
-          </button>
-          {status?.configured && (
-            <button type="button" onClick={revokeKey} disabled={busy} className="inline-flex items-center gap-2 border border-red-200 px-5 py-3 text-[13px] font-semibold text-red-600 disabled:opacity-50"><Trash2 size={14} />Revoke this key</button>
-          )}
         </div>
+      )}
+
+      {token && (
+        <div className="ag-setup">
+          <div className="ag-setup-head">
+            <p>Fastest setup: paste this into your agent</p>
+            <button type="button" onClick={() => copy(setupPrompt, 'prompt')} className="ag-copy">
+              {copied === 'prompt' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span aria-live="polite">{copied === 'prompt' ? 'Copied' : 'Copy prompt'}</span>
+            </button>
+          </div>
+          <div className="codeblock"><pre>{setupPrompt}</pre></div>
+        </div>
+      )}
+
+      {error && <p className="ag-error" role="alert">{error}</p>}
+      <div className="btns">
+        <button type="button" onClick={createKey} disabled={busy} className="btn">
+          {busy ? <Loader2 size={15} className="ag-spin" aria-hidden="true" /> : status?.configured ? <RotateCw size={15} aria-hidden="true" /> : <KeyRound size={15} aria-hidden="true" />}
+          {status?.configured ? 'Rotate key' : 'Create Agent Key'}
+        </button>
+        {status?.configured && (
+          <button type="button" onClick={revokeKey} disabled={busy} className="btn ag-danger"><Trash2 size={15} aria-hidden="true" />Revoke this key</button>
+        )}
       </div>
     </div>
   );

@@ -136,12 +136,6 @@ export default function BlogPost() {
           </ol>
         </nav>
 
-        <Link
-          href="/blog"
-          className="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-block"
-        >
-          ← Back to Blog
-        </Link>
 
         <header className="mb-8">
           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
@@ -387,9 +381,9 @@ export default function BlogPost() {
               Read Next
             </h3>
             <ul className="space-y-2">
-              <li><Link href="/blog/inoreader-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Inoreader alternatives →</Link></li>
-              <li><Link href="/blog/newsblur-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">NewsBlur alternatives →</Link></li>
-              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">7 tech news aggregators compared →</Link></li>
+              <li><Link href="/blog/inoreader-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">Inoreader alternatives</Link></li>
+              <li><Link href="/blog/newsblur-alternatives" className="text-blue-600 dark:text-blue-400 hover:underline">NewsBlur alternatives</Link></li>
+              <li><Link href="/blog/best-tech-news-aggregator-apps" className="text-blue-600 dark:text-blue-400 hover:underline">7 tech news aggregators compared</Link></li>
             </ul>
           </div>
         </div>
