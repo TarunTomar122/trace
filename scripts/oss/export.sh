@@ -43,10 +43,7 @@ ALLOW=(
   .dockerignore
   docker-compose.yml
   docker
-  docs/screenshot-homepage.png
-  docs/screenshot-brief.png
-  docs/screenshot-feed.png
-  docs/screenshot-email.png
+  docs/trace-homepage.png
   .github/FUNDING.yml
   .github/ISSUE_TEMPLATE
   .github/pull_request_template.md

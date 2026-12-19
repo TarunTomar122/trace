@@ -129,7 +129,7 @@ paywall removal in progress by another agent), `remotion/` (video renders),
    `FIREBASE_SERVICE_ACCOUNT_KEY` as a build arg or make the admin init lazy.
 5. Optional vars are commented out in `.env.example` on purpose: blank values override
    defaults (e.g. `LOCALDB_PORT=` or `EMAIL_SMTP_PORT=` would crash `int("")`).
-6. README references `docs/screenshot.png` (placeholder, file not provided).
+6. README shows one image, `docs/trace-homepage.png` (the homepage, since 2026-12-19).
 7. gitleaks not installed here; run it (`gitleaks detect --no-git`) on the target before
    publishing - export.sh does this automatically when it is on PATH.
 8. Stale leftovers (not edited): `frontend/README.md` still lists NEXT_PUBLIC_FIREBASE_PROJECT_ID (unused by code); the job
@@ -147,7 +147,7 @@ paywall removal in progress by another agent), `remotion/` (video renders),
 - Pipeline email links honour `TRACE_APP_URL` (templates too); default unchanged.
 - Added: `.github/workflows/ci.yml` (tsc, ranking tests, next build, v3 + backend
   unittest incl. TS parity), `.github/FUNDING.yml`, issue/PR templates,
-  SECURITY.md, README screenshots (`docs/`, no publisher images), Support section.
+  SECURITY.md, README image (`docs/trace-homepage.png`, no publisher images), Support section.
 - Stale tests fixed: `test_jev_ranking` (fixture lacked `send_worthy`; partial
   batches keep their verdicts by design), `test_newsletter_preferences`
   (scheduler now uses the audience sender; legacy three-feed mix test skipped).

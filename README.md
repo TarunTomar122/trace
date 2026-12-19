@@ -1,7 +1,7 @@
 # Trace
 
-**The fastest way to catch up on tech & AI news.** 100+ tech sources, 10
-stories, 5 minutes. Free for everyone, open source.
+**Your morning in tech.** Ten tech and AI stories from 100+ sources, in one
+five-minute email. Free for everyone, open source.
 
 Trace reads tech and AI news from over a hundred sources every morning, groups
 the stories everyone is covering into one card, ranks them, and summarises each
@@ -13,19 +13,14 @@ yourself, on your phone, in every new Chrome tab, or through your AI assistant.
 [![Trace MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.TarunTomar122/trace/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.TarunTomar122/trace)
 
 <p align="center">
-  <img src="docs/screenshot-homepage.png" alt="The homepage: tech and AI news in five minutes a day" width="49%" />
-  <img src="docs/screenshot-brief.png" alt="A daily brief on the web, with a contents list to jump between stories" width="49%" />
-</p>
-<p align="center">
-  <img src="docs/screenshot-feed.png" alt="The feed: serif headlines, every source attached, a tools rail" width="49%" />
-  <img src="docs/screenshot-email.png" alt="The morning email, grouped by topic" width="49%" />
+  <img src="docs/trace-homepage.png" alt="The Trace homepage: &quot;Your morning in tech.&quot; above an ink drawing of a sunrise over a lake" />
 </p>
 
 ## What you get
 
 | | |
 | --- | --- |
-| **The feed** | One card per story, every source attached, ranked by how much it matters. Topic lanes (AI, Markets, Tech, Startups, Design, Robotics), Top articles, bookmarks, an archive. |
+| **The feed** | One card per story, every source attached, ranked by how much it matters. Topic lanes (AI, Markets, Tech, Startups, Design, Robotics), Top articles, Popular or Recent, bookmarks, an archive. |
 | **The daily brief** | A morning email. Ten stories by default; each reader picks topics, 5/10/15 stories, and summaries, headlines only, or images. The preview in the builder is the real selection. |
 | **Public archive** | Every edition at `/brief/YYYY-MM-DD`, with share buttons and its own share image. |
 | **Mobile app** | Android app on Google Play; the Expo source lives in `trace/` in the main repo. |
@@ -97,7 +92,7 @@ instance needs `oauth_clients,oauth_codes,oauth_tokens,oauth_grants` in
 | [`trace/`](trace) | Mobile app (Expo / React Native); not yet in the public mirror |
 | [`trace-extension/`](trace-extension) | Chrome new-tab extension (Manifest V3) |
 | [`docker/`](docker), [`docker-compose.yml`](docker-compose.yml) | Self-hosting stack: LocalDB + pipeline + web app |
-| [`docs/`](docs) | Screenshots and deployment notes |
+| [`docs/`](docs) | The README image and deployment notes |
 
 ## Run it yourself
 
@@ -236,7 +231,7 @@ setup and the checks CI runs. Security issues: [SECURITY.md](SECURITY.md).
 
 ## Support Trace
 
-Trace is free, with one clearly labelled sponsored tool. If it saves you time,
+Trace is free, with up to three clearly labelled sponsored tools. If it saves you time,
 [buy me a coffee](https://buymeacoffee.com/taratdev) or use the **Sponsor**
 button on this repo. Stars, bug reports and new sources help just as much.
 
