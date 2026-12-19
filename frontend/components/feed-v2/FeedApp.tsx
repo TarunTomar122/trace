@@ -1998,7 +1998,7 @@ export default function FeedApp({
             <PromoSlot monthlyReach={monthlyReach} placement="tools_rail" compact={false} onOpen={() => setPromoOpen(true)} />
           )}
         </section>
-        <details className="utility" open>
+        <details className="utility">
           <summary>Tools from Trace</summary>
           <div className="rail">
             <div className="rail-items">
